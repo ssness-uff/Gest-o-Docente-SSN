@@ -1,0 +1,546 @@
+/******************************************************************
+ * CONTROLE SCDP — BACKEND (v2 robusto)
+ * Compatível com a planilha real (aba "ATG1", cabeçalho na linha 2)
+ *
+ * Correções aplicadas:
+ *   - Removidos console.log/warn/error → usamos Logger.log
+ *   - Removido operador ??             → usamos || e checagens explícitas
+ *   - try/catch em getDados() e demais funções expostas ao HTML
+ *   - Valores sempre primitivos (string/número/boolean)
+ *   - Retorno seguro mesmo sem planilha vinculada
+ ******************************************************************/
+
+const DEPARTAMENTO_FIXO = "Serviço Social - SSN";
+
+const NOMES_ABAS_PROCESSOS = ["ATG1", "Processos", "Afastamentos", "Processos Docentes"];
+const NOMES_ABA_DOCENTES   = ["Docentes", "Servidores"];
+const ABA_CONFIG           = "Config";
+const ABA_LOG              = "Log";
+
+/* ============================================================
+   1) SERVE A INTERFACE
+   ============================================================ */
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("Index")
+    .setTitle("CONTROLE SCDP")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+}
+
+/* ============================================================
+   2) LEITURA — planilha → HTML
+   ============================================================ */
+function getDados() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      Logger.log("getDados: nenhuma planilha ativa (script não vinculado).");
+      return { docentes: [], processos: [], config: {}, timestamp: new Date().toISOString() };
+    }
+
+    const shProc = localizarAbaProcessos_(ss);
+
+    let processos = [];
+    if (shProc) {
+      try {
+        processos = lerProcessosDaAba_(shProc);
+      } catch (e) {
+        Logger.log("Erro lendo processos: " + e.message);
+        processos = [];
+      }
+    } else {
+      Logger.log("getDados: nenhuma aba de processos localizada.");
+    }
+
+    const docentes = lerDocentes_(ss, processos);
+    const config   = lerConfig_(ss);
+
+    return {
+      docentes:  docentes,
+      processos: processos,
+      config:    config,
+      timestamp: new Date().toISOString()
+    };
+  } catch (err) {
+    Logger.log("getDados FALHA: " + (err && err.message ? err.message : String(err)));
+    return { docentes: [], processos: [], config: {}, timestamp: new Date().toISOString(), erro: String(err) };
+  }
+}
+
+function localizarAbaProcessos_(ss) {
+  // 1) Nomes preferenciais
+  for (let i = 0; i < NOMES_ABAS_PROCESSOS.length; i++) {
+    const sh = ss.getSheetByName(NOMES_ABAS_PROCESSOS[i]);
+    if (sh && sh.getLastRow() >= 2) return sh;
+  }
+  // 2) Auto-detecção: procura "PCDP" nas 3 primeiras linhas
+  const sheets = ss.getSheets();
+  for (let s = 0; s < sheets.length; s++) {
+    const aba = sheets[s];
+    if (aba.getLastRow() < 2) continue;
+    const lastCol = Math.min(aba.getLastColumn(), 20);
+    if (lastCol < 3) continue;
+    const maxR = Math.min(3, aba.getLastRow());
+    for (let r = 1; r <= maxR; r++) {
+      const row = aba.getRange(r, 1, 1, lastCol).getValues()[0]
+                     .map(function(x){ return String(x || "").toUpperCase().trim(); });
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === "PCDP") return aba;
+      }
+    }
+  }
+  return null;
+}
+
+function detectarLinhaCabecalho_(sh) {
+  const maxR = Math.min(4, sh.getLastRow());
+  const lastCol = Math.min(sh.getLastColumn(), 20);
+  for (let r = 1; r <= maxR; r++) {
+    const row = sh.getRange(r, 1, 1, lastCol).getValues()[0]
+                   .map(function(x){ return String(x || "").toUpperCase().trim(); });
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === "PCDP") return r;
+    }
+  }
+  return 1;
+}
+
+function lerProcessosDaAba_(sh) {
+  const lastRow = sh.getLastRow();
+  const lastCol = Math.min(sh.getLastColumn(), 20);
+  if (lastRow < 2) return [];
+
+  const headerRow = detectarLinhaCabecalho_(sh);
+  if (lastRow <= headerRow) return [];
+
+  const header = sh.getRange(headerRow, 1, 1, lastCol).getValues()[0]
+                    .map(function(x){ return String(x || "").toUpperCase().trim(); });
+
+  // ---- localiza colunas ----
+  const idx = {
+    nome: -1, pcdp: -1, processo: -1, cpf: -1, pendencia: -1,
+    prazo: -1, local: -1, instituicao: -1,
+    inicio: -1, termino: -1, proInicio: -1, proTermino: -1
+  };
+
+  const allInicio = [];
+  const allTermino = [];
+
+  for (let i = 0; i < header.length; i++) {
+    const h = header[i];
+    if (idx.nome < 0 && (h.indexOf("SERVIDOR") >= 0 || h === "NOME" || h.indexOf("DOCENTE") >= 0)) idx.nome = i;
+    if (idx.pcdp < 0 && h === "PCDP") idx.pcdp = i;
+    if (idx.processo < 0 && h.indexOf("PROCESSO") >= 0 && h.indexOf("PCDP") < 0) idx.processo = i;
+    if (idx.cpf < 0 && h === "CPF") idx.cpf = i;
+    if (idx.pendencia < 0 && (h.indexOf("PEND") >= 0 || h.indexOf("CONCLUS") >= 0 || h.indexOf("OBSERVA") >= 0)) idx.pendencia = i;
+    if (idx.prazo < 0 && h === "PRAZO") idx.prazo = i;
+    if (idx.local < 0 && h === "LOCAL") idx.local = i;
+    if (idx.instituicao < 0 && h.indexOf("INSTITUI") >= 0) idx.instituicao = i;
+    if (h === "INÍCIO" || h === "INICIO") allInicio.push(i);
+    if (h === "TÉRMINO" || h === "TERMINO") allTermino.push(i);
+  }
+  idx.inicio  = allInicio.length  > 0 ? allInicio[0]  : -1;
+  idx.termino = allTermino.length > 0 ? allTermino[0] : -1;
+  idx.proInicio  = allInicio.length  > 1 ? allInicio[1]  : -1;
+  idx.proTermino = allTermino.length > 1 ? allTermino[1] : -1;
+
+  if (idx.pcdp < 0 || idx.nome < 0) {
+    Logger.log("Aba " + sh.getName() + ": colunas SERVIDORES/PCDP não encontradas.");
+    return [];
+  }
+
+  const numDataRows = lastRow - headerRow;
+  if (numDataRows <= 0) return [];
+
+  const valores = sh.getRange(headerRow + 1, 1, numDataRows, lastCol).getValues();
+  const lista = [];
+
+  for (let i = 0; i < valores.length; i++) {
+    const l = valores[i];
+    const nome = idx.nome >= 0 ? String(l[idx.nome] || "").trim() : "";
+    const pcdp = String(l[idx.pcdp] || "").trim();
+    if (!nome && !pcdp) continue;
+
+    const processo    = idx.processo    >= 0 ? String(l[idx.processo]    || "").trim() : "";
+    const cpf         = idx.cpf         >= 0 ? String(l[idx.cpf]         || "").replace(/\D/g, "") : "";
+    const pendTexto   = idx.pendencia   >= 0 ? String(l[idx.pendencia]   || "").trim() : "";
+    const prazo       = idx.prazo       >= 0 ? String(l[idx.prazo]       || "").trim() : "";
+    const local       = idx.local       >= 0 ? String(l[idx.local]       || "").trim() : "";
+    const instituicao = idx.instituicao >= 0 ? String(l[idx.instituicao] || "").trim() : "";
+
+    const inicio  = idx.inicio  >= 0 ? formatarDataCelula_(l[idx.inicio])  : "";
+    const termino = idx.termino >= 0 ? formatarDataCelula_(l[idx.termino]) : "";
+
+    // Tipo inferido: se PRAZO/LOCAL/INSTITUIÇÃO preenchidos → prorrogação
+    const tipo = (prazo || local || instituicao) ? "prorrogacao" : "afastamento";
+    const status = inferirStatus_(pendTexto);
+
+    // ID único e seguro (sem caracteres problemáticos)
+    let idBase = processo;
+    if (!idBase) idBase = "PCDP-" + pcdp.replace(/\D/g, "");
+    if (!idBase) idBase = "PRC-" + String(i + 1).padStart(3, "0");
+    const id = String(idBase).replace(/[^\w\-\.\/]/g, "");
+
+    lista.push({
+      id: id,
+      siape: cpf || nome,          // chave interna
+      tipo: tipo,
+      inicio: inicio || "",
+      termino: termino || "",
+      pcdp: pcdp || "",
+      numero: processo || "",
+      local: local || "—",
+      instituicao: instituicao || "—",
+      pendencia: pendTexto || "",
+      status: status,
+      enviarDoc: false,
+      usufruida: false,
+      observacoes: prazo ? ("Prazo: " + prazo) : "",
+      _nome: nome || "",
+      _cpf: cpf || ""
+    });
+  }
+
+  // Ordena por PCDP desc (ano → PCDP)
+  lista.sort(function(a, b){
+    const anoA = extrairAnoPcdp_(a.pcdp);
+    const anoB = extrairAnoPcdp_(b.pcdp);
+    if (anoA !== anoB) return anoB - anoA;
+    const pa = String(a.pcdp || "");
+    const pb = String(b.pcdp || "");
+    if (pa && pb) return pb.localeCompare(pa, "pt-BR");
+    if (pa) return -1;
+    if (pb) return 1;
+    return 0;
+  });
+
+  return lista;
+}
+
+function formatarDataCelula_(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (v instanceof Date) {
+    try {
+      return Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd");
+    } catch (e) {
+      return "";
+    }
+  }
+  const s = String(v).trim();
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) return m[3] + "-" + m[2] + "-" + m[1];
+  return s;
+}
+
+function inferirStatus_(texto) {
+  const t = String(texto || "").toUpperCase().trim();
+  if (!t) return "Pendente";
+  if (t.indexOf("FINALIZAD") >= 0) return "Concluído";
+  if (t.indexOf("CANCELAD")  >= 0) return "Cancelado";
+  if (t.indexOf("CADASTRAD") >= 0) return "Em análise";
+  return "Pendente";
+}
+
+function extrairAnoPcdp_(pcdp) {
+  const s = String(pcdp || "");
+  let m = s.match(/\/(\d{4})[-/]/);
+  if (m) return parseInt(m[1], 10);
+  m = s.match(/(\d{4})/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+/* ============================================================
+   3) DOCENTES — aba dedicada OU derivados dos processos
+   ============================================================ */
+function lerDocentes_(ss, processos) {
+  // 1) Tenta aba Docentes/Servidores
+  for (let n = 0; n < NOMES_ABA_DOCENTES.length; n++) {
+    const sh = ss.getSheetByName(NOMES_ABA_DOCENTES[n]);
+    if (!sh || sh.getLastRow() < 2) continue;
+    const lastCol = Math.min(sh.getLastColumn(), 6);
+    const valores = sh.getRange(2, 1, sh.getLastRow() - 1, lastCol).getValues();
+    const lista = [];
+    for (let i = 0; i < valores.length; i++) {
+      const l = valores[i];
+      const nome = String(l[0] || "").trim();
+      const cpf  = String(l[2] || "").replace(/\D/g, "");
+      const siape = String(l[1] || cpf || "").trim();
+      if (!nome && !siape) continue;
+      lista.push({
+        nome:  nome,
+        siape: siape,
+        cpf:   cpf,
+        depto: DEPARTAMENTO_FIXO,
+        email: String(l[4] || "").trim()
+      });
+    }
+    if (lista.length > 0) return lista;
+  }
+
+  // 2) Deriva dos processos
+  const mapa = {};
+  const arr = processos || [];
+  for (let i = 0; i < arr.length; i++) {
+    const p = arr[i];
+    const nome = String(p._nome || "").trim();
+    const cpf  = String(p._cpf  || "").replace(/\D/g, "");
+    if (!nome && !cpf) continue;
+    const key = cpf || nome;
+    if (!mapa[key]) {
+      mapa[key] = {
+        nome: nome || "—",
+        siape: cpf || nome,
+        cpf: cpf,
+        depto: DEPARTAMENTO_FIXO,
+        email: ""
+      };
+    }
+  }
+
+  const lista = [];
+  for (const k in mapa) if (mapa.hasOwnProperty(k)) lista.push(mapa[k]);
+  lista.sort(function(a, b){
+    const pa = a.nome.split(" ")[0].toLowerCase();
+    const pb = b.nome.split(" ")[0].toLowerCase();
+    return pa.localeCompare(pb, "pt-BR");
+  });
+  return lista;
+}
+
+/* ============================================================
+   4) CONFIG
+   ============================================================ */
+function lerConfig_(ss) {
+  const sh = ss.getSheetByName(ABA_CONFIG);
+  if (!sh || sh.getLastRow() < 2) return {};
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
+  const cfg = {};
+  for (let i = 0; i < v.length; i++) {
+    if (v[i][0]) cfg[String(v[i][0]).trim()] = v[i][1];
+  }
+  return cfg;
+}
+
+/* ============================================================
+   5) GRAVAÇÃO — DOCENTES
+   ============================================================ */
+function salvarDocente(d) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.tryLock(10000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error("Script não vinculado a uma planilha.");
+
+    let sh = ss.getSheetByName("Docentes");
+    if (!sh) {
+      sh = ss.insertSheet("Docentes");
+      sh.appendRow(["nome", "siape", "cpf", "departamento", "email"]);
+      sh.setFrozenRows(1);
+    }
+
+    const cpf = String(d.cpf || d.siape || "").replace(/\D/g, "");
+    if (!/^\d{11}$/.test(cpf)) throw new Error("CPF deve conter 11 dígitos.");
+
+    const nome = String(d.nome || "").trim();
+    if (nome.length < 3) throw new Error("Nome completo é obrigatório (mínimo 3 caracteres).");
+
+    const existentes = lerDocentes_(ss, []);
+    for (let i = 0; i < existentes.length; i++) {
+      if (String(existentes[i].siape) === cpf) {
+        throw new Error("Já existe um docente com o CPF " + cpf + ".");
+      }
+    }
+
+    sh.appendRow([nome, cpf, cpf, DEPARTAMENTO_FIXO, String(d.email || "").trim()]);
+    const r = sh.getLastRow();
+    sh.getRange(r, 2).setNumberFormat("@");
+    sh.getRange(r, 3).setNumberFormat("@");
+
+    return { ok: true, siape: cpf };
+  } catch (err) {
+    return { ok: false, msg: err.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+function atualizarCpfDocente(siape, cpf) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.tryLock(10000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error("Script não vinculado a uma planilha.");
+
+    let sh = ss.getSheetByName("Docentes");
+    if (!sh) {
+      sh = ss.insertSheet("Docentes");
+      sh.appendRow(["nome", "siape", "cpf", "departamento", "email"]);
+      sh.setFrozenRows(1);
+    }
+    const cpfNum = String(cpf || "").replace(/\D/g, "");
+    if (!/^\d{11}$/.test(cpfNum)) throw new Error("CPF inválido.");
+
+    const dados = sh.getDataRange().getValues();
+    for (let i = 1; i < dados.length; i++) {
+      if (String(dados[i][1]).trim() === String(siape).trim()) {
+        sh.getRange(i + 1, 3).setValue(cpfNum);
+        sh.getRange(i + 1, 3).setNumberFormat("@");
+        sh.getRange(i + 1, 4).setValue(DEPARTAMENTO_FIXO);
+        return { ok: true };
+      }
+    }
+    throw new Error("Docente não encontrado: " + siape);
+  } catch (err) {
+    return { ok: false, msg: err.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+/* ============================================================
+   6) GRAVAÇÃO — PROCESSOS
+   ============================================================ */
+function salvarProcesso(p) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.tryLock(10000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error("Script não vinculado a uma planilha.");
+
+    let sh = localizarAbaProcessos_(ss);
+    if (!sh) {
+      sh = ss.insertSheet("ATG1");
+      sh.appendRow(["Afastamento","","","","","","","Prorrogação","","","",""]);
+      sh.appendRow(["SERVIDORES","PCDP","PROCESSO","INÍCIO","TÉRMINO","CPF",
+                    "Pendência/Conclusão/Observações","Início","Término","PRAZO","LOCAL","INSTITUIÇÃO"]);
+      sh.setFrozenRows(2);
+    }
+
+    if (!p.siape) throw new Error("Docente é obrigatório.");
+    if (!p.inicio || !p.termino) throw new Error("Período (início/término) é obrigatório.");
+    if (String(p.termino) < String(p.inicio)) throw new Error("Término anterior ao início.");
+
+    const docentes = lerDocentes_(ss, []);
+    let nome = p.siape, cpf = String(p.siape).replace(/\D/g, "");
+    for (let i = 0; i < docentes.length; i++) {
+      if (String(docentes[i].siape) === String(p.siape)) {
+        nome = docentes[i].nome || p.siape;
+        cpf  = docentes[i].cpf  || cpf;
+        break;
+      }
+    }
+
+    const headerRow = detectarLinhaCabecalho_(sh);
+    const isPadrao = (headerRow === 2 &&
+                      String(sh.getRange(2, 1).getValue() || "").toUpperCase().indexOf("SERVIDOR") >= 0);
+
+    if (isPadrao) {
+      sh.appendRow([
+        nome, p.pcdp || "", p.numero || "", p.inicio || "", p.termino || "",
+        cpf, p.pendencia || p.status || "",
+        "", "", p.prazo || p.observacoes || "", p.local || "", p.instituicao || ""
+      ]);
+      const r = sh.getLastRow();
+      sh.getRange(r, 6).setNumberFormat("@");
+    } else {
+      sh.appendRow([
+        p.id, p.siape, p.tipo, p.inicio, p.termino, p.pcdp, p.numero,
+        p.local, p.instituicao, p.pendencia, p.status,
+        !!p.enviarDoc, !!p.usufruida, p.observacoes, new Date()
+      ]);
+    }
+
+    registrarLog_(ss, p.id || p.pcdp, "Processo cadastrado", "");
+    return { ok: true, id: p.id || p.pcdp };
+  } catch (err) {
+    return { ok: false, msg: err.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+function excluirProcesso(id) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("Script não vinculado a uma planilha.");
+  const sh = localizarAbaProcessos_(ss);
+  if (!sh) throw new Error("Aba de processos não encontrada.");
+
+  const dados = sh.getDataRange().getValues();
+  for (let i = dados.length - 1; i >= 1; i--) {
+    const linha = dados[i];
+    for (let c = 0; c < linha.length; c++) {
+      if (String(linha[c] || "") === String(id)) {
+        sh.deleteRow(i + 1);
+        registrarLog_(ss, id, "Processo excluído", "");
+        return { ok: true };
+      }
+    }
+  }
+  throw new Error("Processo não encontrado: " + id);
+}
+
+/* ============================================================
+   7) LOG
+   ============================================================ */
+function registrarLog_(ss, idProcesso, acao, ref) {
+  try {
+    let sh = ss.getSheetByName(ABA_LOG);
+    if (!sh) {
+      sh = ss.insertSheet(ABA_LOG);
+      sh.appendRow(["timestamp", "processo_id", "acao", "ref"]);
+    }
+    sh.appendRow([new Date(), idProcesso, acao, ref || ""]);
+  } catch (e) {
+    Logger.log("Falha ao registrar log: " + e.message);
+  }
+}
+
+/* ============================================================
+   8) DIAGNÓSTICO — execute esta função PRIMEIRO no editor
+   ============================================================ */
+function diagnosticar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) { Logger.log("Nenhuma planilha ativa. Vincule o script à planilha."); return; }
+
+  Logger.log("Planilha: " + ss.getName());
+  Logger.log("Abas: " + ss.getSheets().map(function(s){ return s.getName(); }).join(", "));
+
+  const sh = localizarAbaProcessos_(ss);
+  if (!sh) { Logger.log("Nenhuma aba de processos localizada (procurei PCDP em ATG1, Processos, Afastamentos)."); return; }
+
+  Logger.log("Aba de processos: " + sh.getName());
+  const headerRow = detectarLinhaCabecalho_(sh);
+  Logger.log("Linha do cabeçalho detectada: " + headerRow);
+
+  const lastCol = Math.min(sh.getLastColumn(), 20);
+  const header = sh.getRange(headerRow, 1, 1, lastCol).getValues()[0]
+                    .map(function(x){ return String(x || "").toUpperCase().trim(); });
+  Logger.log("Cabeçalhos (" + header.length + "): " + JSON.stringify(header));
+
+  const p = lerProcessosDaAba_(sh);
+  Logger.log("Processos lidos: " + p.length);
+  for (let i = 0; i < Math.min(3, p.length); i++) {
+    Logger.log("[" + i + "] " + JSON.stringify(p[i]));
+  }
+
+  const d = lerDocentes_(ss, p);
+  Logger.log("Docentes derivados: " + d.length);
+  for (let i = 0; i < Math.min(3, d.length); i++) {
+    Logger.log("D[" + i + "] " + JSON.stringify(d[i]));
+  }
+
+  Logger.log("=== TESTE getDados() ===");
+  const g = getDados();
+  Logger.log("getDados().processos.length = " + (g.processos ? g.processos.length : "null"));
+  Logger.log("getDados().docentes.length  = " + (g.docentes  ? g.docentes.length  : "null"));
+}
+
+/* ============================================================
+   9) TRIGGER DE EDIÇÃO (opcional)
+   ============================================================ */
+function onEditInstalavel(e) {
+  try {
+    const cache = CacheService.getScriptCache();
+    cache.put("last_edit", new Date().toISOString(), 60);
+  } catch (err) { /* silencioso */ }
+}

@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livro de Presenças — Plenária SSN/UFF</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+:root{
+  --paper-0:#faf7f1; --paper-1:#ffffff; --paper-2:#f4efe4; --paper-3:#ebe4d2;
+  --ink-0:#131820; --ink-1:#232b38; --ink-2:#47505f; --ink-3:#79808f;
+  --line-1:#e8dfcc; --line-2:#d6caae;
+  --brand:#2c5a3e; --brand-2:#1f4229; --brand-3:#16311e;
+  --brand-soft:#e6f0e9; --brand-text:#1f4229;
+  --gold:#b58a3f; --gold-2:#97702a; --gold-soft:#f6ecd4;
+  --ok:#2c7a4a; --ok-bg:#e3f1e6;
+  --warn:#a97418; --warn-bg:#f7ebd0;
+  --danger:#b03a3a; --danger-bg:#f7e2e2;
+  --info:#355a7a; --info-bg:#e2eaf2;
+  --r-sm:7px; --r:10px; --r-lg:14px; --r-full:999px;
+  --sh-xs:0 1px 2px rgba(20,24,32,.04);
+  --sh-sm:0 1px 2px rgba(20,24,32,.05), 0 1px 3px rgba(20,24,32,.06);
+  --sh-md:0 2px 4px rgba(20,24,32,.05), 0 8px 18px rgba(20,24,32,.08);
+  --font-serif:"Source Serif 4", Georgia, serif;
+  --font-sans:"Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --sidebar-w:228px;
+  --sidebar-w-collapsed:52px;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; overflow-x:clip; }
+html{ -webkit-text-size-adjust:100%; }
+img,svg{ display:block; max-width:100%; }
+button{ font:inherit; }
+
+body{
+  background:var(--paper-0); color:var(--ink-1); font-family:var(--font-sans);
+  font-size:13px; line-height:1.5; font-weight:400;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+::selection{ background:var(--gold-soft); color:var(--ink-0); }
+:focus{ outline:none; }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:4px; }
+*{ scrollbar-width:thin; scrollbar-color:var(--line-2) transparent; }
+*::-webkit-scrollbar{ width:7px; height:7px; }
+*::-webkit-scrollbar-track{ background:transparent; }
+*::-webkit-scrollbar-thumb{ background:var(--line-2); border-radius:var(--r-full); }
+*::-webkit-scrollbar-thumb:hover{ background:var(--ink-3); }
+.print-only{ display:none; }
+
+h1,h2,h3,h4{ font-family:var(--font-serif); font-weight:600; letter-spacing:-0.01em; color:var(--ink-0); margin:0; }
+h1{ font-size:19px; } h2{ font-size:16px; } h3{ font-size:14.5px; } h4{ font-size:13.5px; }
+
+/* ============================================================
+   HEADER E HERO (CORRIGIDOS E FORÇADOS)
+   ============================================================ */
+header.app-header{
+  position:relative;
+  background: linear-gradient(180deg, #2F6B4F 0%, #1B4332 100%) !important;
+  color:#f6efe2 !important;
+}
+header.app-header::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
+  background:linear-gradient(90deg, transparent, #D4A017 20%, #D4A017 80%, transparent);
+}
+.header-inner{
+  max-width:1440px; margin:0 auto; padding:12px 22px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.sidebar-toggle{
+  width:36px; height:36px; border-radius:10px;
+  background:rgba(255,255,255,.08); border:1px solid rgba(246,239,226,.2);
+  color:#f6efe2; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:13px; transition:background 180ms var(--ease); flex-shrink:0;
+}
+.sidebar-toggle:hover{ background:rgba(255,255,255,.18); }
+.crest{
+  width:40px; height:40px; flex-shrink:0; border-radius:10px;
+  background:rgba(255,255,255,.10); border:1px solid rgba(246,239,226,.28);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-serif); font-weight:700; font-size:12px; letter-spacing:.06em; color:#f6efe2;
+}
+.header-titles{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.header-titles h1{
+  color:#f6efe2 !important; font-size:17px; letter-spacing:-0.01em;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.pill-sigla{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--r-full);
+  background:#D4A017 !important; color:#1B4332 !important;
+  font-family:var(--font-sans); font-size:9.5px; font-weight:700;
+  letter-spacing:0.08em; text-transform:uppercase;
+}
+.header-sub{ color:rgba(246,239,226,.88) !important; font-size:11px; }
+.header-sub b{ color:#f6efe2 !important; font-weight:600; }
+.header-actions{ margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+
+/* Botões do header */
+.btn-ghost{
+  background:rgba(255,255,255,.08) !important; border:1px solid rgba(246,239,226,.2) !important; color:#f6efe2 !important;
+}
+.btn-ghost:hover{ background:rgba(255,255,255,.16) !important; }
+.btn-gold{ background:#D4A017 !important; color:#1B4332 !important; border-color:#D4A017 !important; font-weight:700; }
+.btn-gold:hover{ background:#b58a3f !important; border-color:#b58a3f !important; }
+
+/* Subbar */
+.subbar{ background:var(--paper-1); border-bottom:1px solid var(--line-1); }
+.subbar-inner{
+  max-width:1440px; margin:0 auto; padding:6px 22px;
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.meta-group{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.meta{ display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-2); white-space:nowrap; }
+.meta i{ color:var(--gold-2); font-size:10px; }
+.meta .meta-label{ font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:var(--ink-3); }
+.meta .meta-value{ font-family:var(--font-mono); font-size:11.5px; font-weight:600; color:var(--ink-0); letter-spacing:0.02em; }
+
+/* Layout */
+.shell{
+  max-width:1440px; margin:0 auto; padding:14px 22px 40px;
+  display:grid; grid-template-columns:var(--sidebar-w) minmax(0, 1fr);
+  gap:14px; align-items:start; transition:grid-template-columns 260ms var(--ease);
+}
+.shell.is-collapsed{ grid-template-columns:var(--sidebar-w-collapsed) minmax(0, 1fr); }
+.shell > main{ min-width:0; }
+
+/* Sidebar */
+.sidebar{ position:sticky; top:14px; width:var(--sidebar-w); transition:width 260ms var(--ease); overflow:hidden; }
+.sidebar.is-collapsed{ width:var(--sidebar-w-collapsed); }
+.side-card{ background:var(--paper-1); border:1px solid var(--line-1); border-radius:var(--r-lg); box-shadow:var(--sh-xs); overflow:hidden; }
+.side-block{ padding:12px; border-bottom:1px solid var(--line-1); }
+.side-block:last-child{ border-bottom:none; }
+.side-block--filter{ background:var(--paper-2); }
+.side-label{ font-size:10px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:8px; display:block; white-space:nowrap; }
+.year-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:5px; margin-bottom:8px; }
+.year-pill{
+  padding:5px 8px; border-radius:var(--r-full); border:1px solid var(--line-1);
+  background:var(--paper-1); color:var(--ink-2); font-size:11px; font-weight:600;
+  font-variant-numeric:tabular-nums; cursor:pointer; transition:all 180ms var(--ease); text-align:center;
+}
+.year-pill:hover{ border-color:var(--line-2); background:var(--paper-0); }
+.year-pill.active{ background:var(--brand-soft); border-color:var(--brand); color:var(--brand-text); }
+
+.side-nav{ display:flex; flex-direction:column; gap:1px; }
+.nav-item{
+  position:relative; display:flex; align-items:center; gap:8px; padding:8px 10px;
+  border-radius:var(--r-sm); text-decoration:none; color:var(--ink-2); font-size:12px; font-weight:500;
+  transition:background 180ms var(--ease), color 180ms var(--ease); border-left:3px solid transparent; white-space:nowrap;
+}
+.nav-item i{ width:14px; text-align:center; color:var(--ink-3); font-size:11.5px; flex-shrink:0; transition:color 180ms var(--ease); }
+.nav-item:hover{ background:var(--paper-2); color:var(--ink-0); }
+.nav-item.active{ background:var(--brand-soft); color:var(--brand-text); border-left-color:var(--gold); font-weight:600; }
+.nav-item.active i{ color:var(--brand); }
+.count-badge{
+  margin-left:auto; padding:1px 6px; border-radius:var(--r-full); background:var(--paper-3); color:var(--ink-3);
+  font-family:var(--font-mono); font-size:9.5px; font-weight:600; letter-spacing:0.04em; line-height:1.4; flex-shrink:0;
+}
+.count-badge.is-complete{ background:var(--gold); color:var(--brand-2); }
+.sync-row{ display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ink-2); white-space:nowrap; overflow:hidden; }
+.dot-live{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 2px var(--ok-bg); flex-shrink:0; }
+.dot-live.is-busy{ background:var(--warn); box-shadow:0 0 0 2px var(--warn-bg); }
+.dot-live.is-err{ background:var(--danger); box-shadow:0 0 0 2px var(--danger-bg); }
+
+.sidebar.is-collapsed .side-label, .sidebar.is-collapsed .year-grid, .sidebar.is-collapsed .btn-block,
+.sidebar.is-collapsed .nav-item span, .sidebar.is-collapsed .count-badge, .sidebar.is-collapsed #sideStatus { display:none; }
+.sidebar.is-collapsed .side-block{ padding:8px 6px; display:flex; flex-direction:column; align-items:center; }
+.sidebar.is-collapsed .nav-item{ justify-content:center; padding:9px 0; border-left-width:2px; width:100%; }
+.sidebar.is-collapsed .nav-item i{ font-size:13px; width:auto; }
+.sidebar.is-collapsed .sync-row{ justify-content:center; }
+
+/* ============================================================
+   HERO STRIP (ANO LETIVO FORÇADO)
+   ============================================================ */
+.hero-strip{
+  position:relative; overflow:hidden; border-radius:var(--r-lg);
+  background: linear-gradient(180deg, #2F6B4F 0%, #1B4332 100%) !important;
+  color:#f6efe2 !important; padding:14px 20px; margin-bottom:14px;
+  box-shadow:var(--sh-md); display:flex; flex-direction:column; gap:10px;
+}
+.hero-strip-head{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.hero-strip-titles{ flex:1 1 auto; min-width:0; }
+.hero-strip-eyebrow{ font-size:10px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:rgba(246,239,226,.72); margin-bottom:2px; }
+.hero-strip-eyebrow span{ color:#D4A017 !important; }
+.hero-strip-title{ color:#f6efe2 !important; font-size:17px; font-weight:600; letter-spacing:-0.01em; margin-bottom:2px; line-height:1.2; }
+.hero-strip-sub{ color:rgba(246,239,226,.78) !important; font-size:11.5px; line-height:1.4; max-width:620px; margin:0; }
+
+.hero-strip-progress{ display:flex; align-items:center; gap:10px; min-width:220px; flex:0 0 auto; }
+.hero-strip-progress .progress-label{ font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:rgba(246,239,226,.78); white-space:nowrap; }
+.hero-strip-progress .progress-track{ width:140px; height:6px; border-radius:var(--r-full); background:rgba(255,255,255,.15); overflow:hidden; }
+.hero-strip-progress .progress-fill{ height:100%; width:0%; border-radius:var(--r-full); background:linear-gradient(90deg, #f6efe2, #D4A017) !important; box-shadow:0 0 6px rgba(181,138,63,.5); transition:width 400ms var(--ease); }
+.hero-strip-progress .progress-value{ font-family:var(--font-mono); font-size:12px; font-weight:700; color:#D4A017 !important; letter-spacing:0.02em; min-width:36px; text-align:right; }
+
+.hero-strip-kpis{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0; border-top:1px solid rgba(246,239,226,.18); padding-top:10px; }
+.hero-kpi{ padding:4px 16px 2px; border-right:1px solid rgba(246,239,226,.14); min-width:0; }
+.hero-kpi:last-child{ border-right:none; }
+.hero-kpi:first-child{ padding-left:0; }
+.hero-kpi:last-child{ padding-right:0; }
+.hero-kpi-value{ font-family:var(--font-serif); font-size:22px; font-weight:600; color:#f6efe2 !important; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; display:flex; align-items:baseline; gap:4px; flex-wrap:wrap; }
+.hero-kpi-value .kpi-unit{ font-family:var(--font-sans); font-size:12px; font-weight:600; color:rgba(246,239,226,.7) !important; }
+.hero-kpi-value.small{ font-size:12.5px; font-family:var(--font-sans); font-weight:700; letter-spacing:0.02em; }
+.hero-kpi-label{ font-size:10px; color:rgba(246,239,226,.68) !important; font-weight:500; margin-top:2px; line-height:1.3; letter-spacing:0.02em; }
+.hero-kpi-sub{ font-size:9.5px; color:rgba(246,239,226,.55) !important; margin-top:1px; line-height:1.3; }
+.hero-watermark{ position:absolute; right:18px; bottom:-18px; font-size:110px; color:rgba(246,239,226,.06); pointer-events:none; line-height:1; }
+
+/* Painéis */
+.panel{ background:var(--paper-1); border:1px solid var(--line-1); border-radius:var(--r-lg); box-shadow:var(--sh-xs); margin-bottom:14px; overflow:hidden; }
+.panel-head{ position:relative; padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--paper-1); border-bottom:1px solid var(--line-1); }
+.panel-head::after{ content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg, var(--gold), transparent 60%); opacity:.35; pointer-events:none; }
+.panel-icon{ width:30px; height:30px; border-radius:var(--r); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#f6efe2; font-size:13px; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(20,24,32,.18); }
+.panel-icon.green{ background:linear-gradient(160deg, var(--brand), var(--brand-2)); }
+.panel-icon.gold{ background:linear-gradient(160deg, var(--gold), var(--gold-2)); color:#fff; }
+.panel-titles{ min-width:0; flex:1 1 auto; }
+.panel-titles h2{ font-size:14px; margin-bottom:1px; }
+.panel-titles p{ margin:0; font-size:11px; color:var(--ink-2); line-height:1.35; }
+.panel-actions{ margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.panel-body{ padding:12px 14px 14px; }
+
+/* Formulários */
+.field-label{ display:block; font-size:10px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:4px; }
+.field-hint{ font-size:10.5px; color:var(--ink-3); margin-bottom:5px; line-height:1.35; }
+.input, .select, textarea.input{ width:100%; padding:6px 9px; border:1px solid var(--line-1); border-radius:var(--r-sm); background:var(--paper-1); color:var(--ink-1); font-family:var(--font-sans); font-size:12px; transition:border-color 180ms var(--ease), box-shadow 180ms var(--ease); }
+.input:focus, .select:focus, textarea.input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-soft); }
+.input::placeholder{ color:var(--ink-3); }
+.select{ appearance:none; padding-right:28px; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%2379808f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat:no-repeat; background-position:right 9px center; background-size:12px 8px; font-weight:500; cursor:pointer; }
+textarea.input{ min-height:90px; resize:vertical; line-height:20px; background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 19px, var(--line-1) 19px, var(--line-1) 20px); background-attachment:local; padding:8px 10px; }
+
+.check{ display:inline-flex; align-items:center; gap:7px; font-size:11px; color:var(--ink-2); cursor:pointer; user-select:none; }
+.check input[type="checkbox"]{ appearance:none; width:15px; height:15px; border-radius:4px; border:1.5px solid var(--line-2); background:var(--paper-1); position:relative; cursor:pointer; flex-shrink:0; transition:background 180ms var(--ease), border-color 180ms var(--ease); }
+.check input[type="checkbox"]:checked{ background:var(--brand); border-color:var(--brand); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-size:10px 10px; background-position:center; background-repeat:no-repeat; }
+.check b{ color:var(--ink-0); font-weight:600; }
+.check.muted b{ color:var(--danger); }
+
+.radio{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-1); cursor:pointer; }
+.radio input[type="radio"]{ appearance:none; width:14px; height:14px; border-radius:50%; border:1.5px solid var(--line-2); background:var(--paper-1); position:relative; cursor:pointer; flex-shrink:0; transition:border-color 180ms var(--ease); }
+.radio input[type="radio"]:checked{ border-color:var(--brand); border-width:5px; }
+
+/* Quickfill */
+.quick-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.quick-controls{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line-2); }
+.quick-actions{ margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+.unmatched{ margin-top:8px; padding:8px 10px; background:var(--gold-soft); border:1px solid var(--gold); border-radius:var(--r); font-size:11px; color:var(--ink-1); display:none; }
+.unmatched strong{ color:var(--brand-text); font-weight:700; }
+.unmatched .chip{ display:inline-flex; align-items:center; padding:1px 6px; border-radius:var(--r-full); background:var(--paper-1); border:1px solid var(--line-2); font-weight:600; font-size:10px; color:var(--ink-1); margin:2px 2px 0 0; }
+
+/* Tabela */
+.table-toolbar{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px 14px 0; }
+.table-toolbar .search{ flex:1 1 180px; max-width:260px; min-width:0; }
+.table-toolbar .spacer{ flex:1; }
+.table-count{ font-family:var(--font-mono); font-size:10px; color:var(--ink-3); letter-spacing:0.04em; white-space:nowrap; }
+.table-scroll{ margin-top:8px; overflow:auto; max-height:calc(100vh - 280px); border-top:1px solid var(--line-1); }
+table.att{ width:100%; min-width:880px; border-collapse:separate; border-spacing:0; font-size:11px; }
+table.att thead th{ position:sticky; top:0; z-index:3; background:var(--paper-2); color:var(--ink-2); font-family:var(--font-sans); font-size:9.5px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; text-align:center; padding:5px 4px; border-bottom:1px solid var(--line-1); border-right:1px solid var(--line-1); white-space:nowrap; line-height:1.25; }
+table.att thead th:last-child{ border-right:none; }
+table.att thead th.col-name{ left:0; z-index:4; text-align:left; padding-left:12px; min-width:210px; }
+table.att thead th .th-del{ display:block; margin:1px auto 0; background:transparent; border:none; color:var(--ink-3); font-family:var(--font-sans); font-size:9px; letter-spacing:0.04em; cursor:pointer; padding:0px 3px; border-radius:3px; transition:color 180ms var(--ease), background 180ms var(--ease); line-height:1.2; }
+table.att thead th .th-del:hover{ color:var(--danger); background:var(--danger-bg); }
+
+table.att tbody td{ padding:3px 4px; border-bottom:1px solid var(--line-1); border-right:1px solid var(--line-1); text-align:center; color:var(--ink-1); vertical-align:middle; height:30px; }
+table.att tbody td:last-child{ border-right:none; }
+table.att tbody tr:hover td{ background:var(--paper-2); }
+table.att tbody td.col-name{ position:sticky; left:0; z-index:2; background:var(--paper-1); text-align:left; padding-left:12px; min-width:210px; transition:background 180ms var(--ease); height:auto; padding-top:4px; padding-bottom:4px; }
+table.att tbody tr:hover td.col-name{ background:var(--paper-2); }
+
+.person-name{ font-family:var(--font-sans); font-weight:600; color:var(--ink-0); font-size:11px; line-height:1.25; }
+tr.group-row td{ background:var(--brand-soft) !important; color:var(--brand-text); font-family:var(--font-sans); font-weight:700; font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase; text-align:left; padding:5px 12px; border-right:none; border-bottom:1px solid var(--line-1); height:auto; }
+
+.col-num{ min-width:44px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink-1); letter-spacing:0.02em; font-size:10.5px; }
+.col-freq{ min-width:54px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:0.02em; background:var(--gold-soft) !important; color:var(--brand-text) !important; font-size:11px; }
+td.col-actions{ width:26px; }
+.row-del{ border:none; background:transparent; color:var(--ink-3); cursor:pointer; font-size:12px; padding:1px 4px; border-radius:4px; transition:color 180ms var(--ease), background 180ms var(--ease); line-height:1; }
+.row-del:hover{ color:var(--danger); background:var(--danger-bg); }
+
+select.cell-status{
+  --dot: var(--ink-3); appearance:none; width:100%; min-width:66px; padding:3px 16px 3px 16px; border:1px solid transparent; border-radius:var(--r-full);
+  font-family:var(--font-sans); font-size:9.5px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; text-align:center; text-align-last:center; cursor:pointer; color:var(--ink-2); background-color:var(--paper-3);
+  background-image: radial-gradient(circle at center, var(--dot) 0 2px, transparent 2.5px), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2379808f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-position:7px center, right 6px center; background-repeat:no-repeat, no-repeat; background-size:5px 5px, 10px 6px; transition:background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease); line-height:1.2;
+}
+select.cell-status:hover{ border-color:var(--line-2); }
+select.cell-status:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+select.cell-status:disabled{ opacity:.55; cursor:wait; }
+
+select.cell-status.st-presente  { --dot:var(--ok);      background-color:var(--ok-bg);      color:var(--ok); }
+select.cell-status.st-ausente   { --dot:var(--danger);  background-color:var(--danger-bg);  color:var(--danger); }
+select.cell-status.st-just      { --dot:var(--warn);    background-color:var(--warn-bg);    color:var(--warn); }
+select.cell-status.st-medica    { --dot:var(--info);    background-color:var(--info-bg);    color:var(--info); }
+select.cell-status.st-capacit   { --dot:var(--brand);   background-color:var(--brand-soft); color:var(--brand-text); }
+select.cell-status.st-posdoc    { --dot:var(--gold);    background-color:var(--gold-soft);  color:var(--gold-2); }
+select.cell-status.st-premio    { --dot:var(--warn);    background-color:var(--warn-bg);    color:var(--warn); }
+select.cell-status.st-fim       { --dot:var(--ink-3);   background-color:var(--paper-3);    color:var(--ink-3); }
+select.cell-status.st-empty     { --dot:var(--ink-3);   background-color:transparent;       color:var(--ink-3); border-color:var(--line-1); }
+
+.legend{ display:flex; flex-wrap:wrap; gap:4px 12px; padding:8px 14px 10px; border-top:1px solid var(--line-1); font-size:10.5px; color:var(--ink-2); }
+.legend .item{ display:inline-flex; align-items:center; gap:5px; }
+.legend .dot{ width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+.dash-2col{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:12px; }
+.chart-row{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.chart-row:last-child{ margin-bottom:0; }
+.chart-label{ width:160px; flex-shrink:0; font-size:10.5px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chart-track{ flex:1; min-width:0; height:11px; background:var(--paper-3); border-radius:var(--r-full); overflow:hidden; }
+.chart-fill{ height:100%; border-radius:var(--r-full); background:linear-gradient(90deg, var(--brand), var(--gold)); box-shadow:0 0 4px rgba(181,138,63,.25); transition:width 400ms var(--ease); }
+.chart-val{ width:60px; text-align:right; font-family:var(--font-mono); font-size:10.5px; font-weight:600; color:var(--brand-text); flex-shrink:0; font-variant-numeric:tabular-nums; letter-spacing:0.02em; }
+
+.rank-list{ list-style:none; margin:0; padding:0; }
+.rank-list li{ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 0; border-bottom:1px solid var(--line-1); font-size:11px; }
+.rank-list li:last-child{ border-bottom:none; }
+.rank-list .rn{ display:flex; align-items:center; gap:6px; min-width:0; }
+.rank-list .rn-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-1); }
+.rank-list .rn-badge{ width:17px; height:17px; border-radius:50%; background:var(--danger-bg); color:var(--danger); display:inline-flex; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; font-family:var(--font-mono); flex-shrink:0; }
+.rank-list .rn-count{ font-family:var(--font-mono); font-weight:700; color:var(--danger); font-variant-numeric:tabular-nums; letter-spacing:0.02em; white-space:nowrap; font-size:10.5px; }
+.empty-state{ padding:18px 12px; text-align:center; color:var(--ink-3); font-size:11.5px; }
+
+.modal-backdrop{ position:fixed; inset:0; background:rgba(20,24,32,.5); backdrop-filter:blur(2px); display:none; align-items:center; justify-content:center; z-index:80; padding:16px; }
+.modal-backdrop.open{ display:flex; }
+.modal{ background:var(--paper-1); border:1px solid var(--line-1); border-radius:var(--r-lg); max-width:440px; width:100%; box-shadow:var(--sh-md); overflow:hidden; }
+.modal-head{ padding:11px 16px; border-bottom:1px solid var(--line-1); background:var(--paper-1); }
+.modal-head h3{ margin:0; font-size:14px; color:var(--ink-0); }
+.modal-body{ padding:12px 16px; }
+.modal-body label{ display:block; font-size:9.5px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); margin:0 0 3px; }
+.modal-body .field{ margin-bottom:10px; }
+.modal-body .field:last-child{ margin-bottom:0; }
+.modal-body .field-note{ font-size:10.5px; color:var(--ink-3); line-height:1.4; margin-top:4px; display:block; }
+.radio-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:2px; }
+.modal-foot{ padding:10px 16px; border-top:1px solid var(--line-1); display:flex; justify-content:flex-end; gap:6px; background:var(--paper-2); }
+.modal-list{ display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+
+#toastHost{ position:fixed; bottom:16px; right:16px; z-index:100; display:flex; flex-direction:column; gap:6px; max-width:320px; }
+.toast{ background:var(--paper-1); border:1px solid var(--line-1); border-left:3px solid var(--brand); border-radius:var(--r); padding:9px 12px; font-size:11.5px; color:var(--ink-1); box-shadow:var(--sh-md); animation:toast-in 220ms var(--ease); }
+.toast.warn{ border-left-color:var(--warn); }
+.toast.err{ border-left-color:var(--danger); }
+@keyframes toast-in{ from{ transform:translateY(10px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+.app-footer{ max-width:1440px; margin:0 auto; padding:0 22px 28px; font-size:10px; color:var(--ink-3); text-align:center; }
+
+@media (max-width:1100px){
+  .hero-strip-kpis{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .hero-kpi{ border-right:none; border-bottom:1px solid rgba(246,239,226,.14); padding-bottom:6px; }
+  .dash-2col{ grid-template-columns:minmax(0, 1fr); }
+}
+@media (max-width:900px){
+  .shell{ grid-template-columns:minmax(0, 1fr) !important; }
+  .sidebar{ position:static; width:100% !important; }
+  .sidebar.is-collapsed{ width:100% !important; }
+  .sidebar.is-collapsed .side-label, .sidebar.is-collapsed .year-grid, .sidebar.is-collapsed .btn-block,
+  .sidebar.is-collapsed .nav-item span, .sidebar.is-collapsed .count-badge, .sidebar.is-collapsed #sideStatus{ display:block; }
+  .sidebar.is-collapsed .nav-item{ justify-content:flex-start; padding:7px 9px 7px 10px; }
+  .sidebar.is-collapsed .side-block{ padding:10px; display:block; }
+  .sidebar.is-collapsed .sync-row{ justify-content:flex-start; }
+  .quick-grid{ grid-template-columns:minmax(0, 1fr); }
+  .header-inner, .subbar-inner, .shell, .app-footer{ padding-left:14px; padding-right:14px; }
+  .meta-group{ gap:12px; }
+}
+@media (max-width:760px){
+  .hero-strip-kpis{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .hero-strip-head{ flex-direction:column; align-items:flex-start; gap:10px; }
+  .hero-strip-progress{ width:100%; }
+  .hero-strip-progress .progress-track{ flex:1; width:auto; }
+  .header-titles h1{ font-size:15px; }
+  .hero-strip{ padding:12px 14px; }
+  .hero-strip-title{ font-size:15px; }
+  .hero-watermark{ font-size:70px; right:8px; bottom:-10px; }
+  .panel-head{ padding:9px 12px; }
+  .panel-body{ padding:10px 12px 12px; }
+  .chart-label{ width:100px; }
+}
+@media (max-width:420px){
+  .header-inner, .subbar-inner, .shell, .app-footer{ padding-left:12px; padding-right:12px; }
+  .crest{ width:36px; height:36px; border-radius:9px; font-size:11px; }
+  .header-actions{ width:100%; }
+  .header-actions .btn{ flex:1; justify-content:center; }
+  .table-toolbar .search{ max-width:none; }
+  .chart-val{ width:50px; }
+}
+
+@media print{
+  .app-header, .subbar, .sidebar, .sidebar-toggle, .header-actions, .table-toolbar, .panel-actions, .quick-controls, .row-del, .th-del, .nav-item, #toastHost, .modal-backdrop, .app-footer, .hero-watermark, #sec-chamada{ display:none !important; }
+  .print-only{ display:block !important; }
+  #printHeader{ margin:0 0 14px; padding-bottom:8px; border-bottom:2px solid #000; }
+  .print-header-brand{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  .print-header-title{ font-family:var(--font-serif); font-size:16px; font-weight:700; color:#000; line-height:1.2; }
+  .print-header-sub{ font-size:10px; color:#555; margin-top:2px; line-height:1.35; }
+  .print-header-meta{ font-size:10px; color:#000; text-align:right; line-height:1.5; white-space:nowrap; }
+  .print-header-meta b{ font-weight:700; }
+  .print-header-filters{ margin-top:6px; font-size:10px; color:#333; }
+  .print-header-filters em{ font-style:normal; background:#eee; padding:1px 5px; border-radius:3px; margin-right:4px; }
+  body{ background:#fff; color:#000; }
+  .shell{ display:block; padding:0; max-width:none; grid-template-columns:1fr !important; }
+  .panel, .hero-strip, .dash-2col{ box-shadow:none !important; border:1px solid #ccc; page-break-inside:avoid; margin-bottom:10px; }
+  .dash-2col{ display:block; }
+  .dash-2col .panel{ margin-bottom:10px; }
+  .hero-strip{ background:#f5f5f5 !important; color:#000 !important; }
+  .hero-strip-title, .hero-strip-sub, .hero-strip-eyebrow, .hero-kpi-value, .hero-kpi-label, .hero-kpi-sub, .hero-strip-progress .progress-label, .hero-strip-progress .progress-value{ color:#000 !important; }
+  .hero-strip-progress .progress-track{ background:#ddd !important; }
+  .hero-strip-progress .progress-fill{ background:#000 !important; box-shadow:none !important; }
+  .table-scroll{ max-height:none; overflow:visible; border-top:1px solid #ccc; }
+  table.att{ min-width:0; font-size:8.5px; }
+  table.att thead th{ background:#eee !important; color:#000 !important; padding:3px 2px; border-color:#999 !important; }
+  table.att tbody td{ padding:2px 2px; height:auto; border-color:#ccc !important; }
+  table.att tbody td.col-name{ background:#fff !important; padding-left:6px; min-width:150px; }
+  tr.group-row td{ background:#e5e5e5 !important; color:#000 !important; }
+  .col-freq{ background:#f0e6cf !important; color:#000 !important; }
+  select.cell-status{ background:transparent !important; border:none !important; color:#000 !important; background-image:none !important; padding:0 !important; font-size:8.5px !important; text-transform:none !important; letter-spacing:0 !important; appearance:none !important; }
+  .legend{ color:#000 !important; border-color:#ccc !important; font-size:9px; }
+  .legend .dot{ box-shadow:0 0 0 1px #888; }
+  .chart-track{ background:#eaeaea !important; border:1px solid #bbb; }
+  .chart-fill{ background:#333 !important; box-shadow:none !important; }
+  .chart-label, .chart-val{ color:#000 !important; }
+  .rank-list .rn-name{ color:#000 !important; }
+  .rank-list .rn-badge{ background:#eee; color:#000; }
+  .rank-list .rn-count{ color:#000 !important; }
+  body.pv-off #sec-hero{ display:none !important; }
+  body.pq-off #sec-quadro{ display:none !important; }
+  body.pa-off #sec-analise{ display:none !important; }
+  body.only-efetivos [data-sub="true"]{ display:none !important; }
+  body.only-subs    [data-sub="false"]{ display:none !important; }
+  main > section:last-of-type{ margin-bottom:0 !important; }
+}
+</style>
+<style>
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme=dark]{
+ color-scheme:light;
+ --paper-0:#F5F8F3;--paper-1:#FFFFFF;--paper-2:#ECF2E8;--paper-3:#D9E4D2;
+ --ink-0:#0C1A10;--ink-1:#1B2A1E;--ink-2:#46584A;--ink-3:#7B8A7E;
+ --line-1:#D9E3D3;--line-2:#B9C7B2;--brand:#2F6B4F;--brand-2:#1B4332;--brand-3:#173A2A;
+ --brand-soft:#DCEFE2;--brand-text:#173A2A;--brand-glow:rgba(47,107,79,.28);
+ --gold:#D4A017;--gold-2:#B3860F;--gold-soft:#FBEFC9;
+ --ok:#2F6B4F;--ok-bg:#DCEFE2;--warn:#8A6508;--warn-bg:#FBEFC9;--danger:#B03A3A;--danger-bg:#F7E0E0;--info:#2F6B4F;--info-bg:#ECF2E8;
+ --paper:#F5F8F3;--card:#FFFFFF;--alt:#ECF2E8;--line:#D9E3D3;--forest:#2F6B4F;--forest-d:#1B4332;--soft:#46584A;--muted:#7B8A7E;
+ --p0:#F5F8F3;--p1:#FFFFFF;--p2:#ECF2E8;--p3:#D9E4D2;--i0:#0C1A10;--i1:#1B2A1E;--i2:#46584A;--i3:#7B8A7E;--l1:#D9E3D3;--l2:#B9C7B2;--br:#2F6B4F;--br2:#1B4332;--bs:#DCEFE2;--go:#D4A017;--gs:#FBEFC9;--okb:#DCEFE2;--wa:#8A6508;--wab:#FBEFC9;--da:#B03A3A;--dab:#F7E0E0;
+}
+html,body{background:#F5F8F3;color:#1B2A1E;font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+::selection{background:#FBEFC9;color:#0C1A10}:focus-visible{outline:2px solid #D4A017!important;outline-offset:2px!important}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#B9C7B2;border-radius:999px}
+button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+html body header.app-header{background-color:#1B4332!important;background-image:linear-gradient(180deg,#2F6B4F 0%,#1B4332 100%)!important;color:#F3F8F1!important}
+html body header.app-header .header-titles h1,html body header.app-header .header-sub,html body header.app-header .header-sub b{color:#F3F8F1!important}
+html body .hero-strip{background-color:#1B4332!important;background-image:linear-gradient(180deg,#2F6B4F 0%,#1B4332 100%)!important;color:#F3F8F1!important}
+html body .hero-strip .hero-strip-eyebrow,html body .hero-strip .hero-strip-sub,html body .hero-strip .hero-kpi-label,html body .hero-strip .hero-kpi-sub,html body .hero-strip .hero-strip-progress .progress-label{color:rgba(243,248,241,.88)!important}
+html body .hero-strip .hero-strip-eyebrow span,html body .hero-strip .hero-strip-progress .progress-value{color:#D4A017!important}
+html body .hero-strip .hero-strip-title,html body .hero-strip .hero-kpi-value{color:#F3F8F1!important}
+html body .hero-strip .hero-strip-kpis,html body .hero-strip .hero-kpi{border-color:rgba(243,248,241,.22)!important}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="app-header" role="banner">
+  <div class="header-inner">
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Alternar navegação lateral" title="Alternar navegação">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="crest" aria-hidden="true">SSN</div>
+
+    <div class="header-titles">
+      <h1>
+        Livro de Presenças — Plenária
+        <span class="pill-sigla">SSN · UFF</span>
+      </h1>
+      <div class="header-sub">
+        Departamento de Serviço Social de Niterói · <b>Universidade Federal Fluminense</b>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="btnPrint" type="button">
+        <i class="fa-solid fa-print"></i> Imprimir
+      </button>
+      <button class="btn btn-ghost" id="btnExport" type="button">
+        <i class="fa-solid fa-file-excel"></i> Excel
+      </button>
+      <button class="btn btn-gold" id="btnAddMeeting" type="button">
+        <i class="fa-solid fa-plus"></i> Nova reunião
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- SUBBAR -->
+<div class="subbar" role="region" aria-label="Metadados do ano letivo">
+  <div class="subbar-inner">
+    <div class="meta-group">
+      <span class="meta">
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+        <span class="meta-label">Ano</span>
+        <span class="meta-value" id="metaYear">—</span>
+      </span>
+      <span class="meta">
+        <i class="fa-solid fa-users" aria-hidden="true"></i>
+        <span class="meta-label">Docentes</span>
+        <span class="meta-value" id="metaDocentes">—</span>
+      </span>
+      <span class="meta">
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+        <span class="meta-label">Reuniões</span>
+        <span class="meta-value" id="metaReunioes">—</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div class="shell" id="appShell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="appSidebar" aria-label="Navegação lateral">
+    <div class="side-card">
+
+      <div class="side-block side-block--filter">
+        <span class="side-label">Ano letivo</span>
+        <div class="year-grid" id="yearGrid">
+          <span class="year-pill" style="opacity:.5;cursor:default;">—</span>
+        </div>
+        <button class="btn btn-outline btn-block" id="btnNewYear" type="button">
+          <i class="fa-solid fa-plus"></i> Criar novo ano
+        </button>
+      </div>
+
+      <div class="side-block">
+        <span class="side-label">Seções</span>
+        <nav class="side-nav" aria-label="Seções do painel">
+          <a class="nav-item active" href="#sec-hero">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+            <span>Visão geral</span>
+          </a>
+          <a class="nav-item" href="#sec-chamada">
+            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+            <span>Chamada rápida</span>
+            <span class="count-badge" id="badgeMeetings">0</span>
+          </a>
+          <a class="nav-item" href="#sec-quadro">
+            <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+            <span>Quadro</span>
+            <span class="count-badge" id="badgePeople">0/0</span>
+          </a>
+          <a class="nav-item" href="#sec-analise">
+            <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+            <span>Análises</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="side-block">
+        <span class="side-label">Sincronização</span>
+        <div class="sync-row">
+          <span class="dot-live" id="sideDot" aria-hidden="true"></span>
+          <span id="sideStatus">conectando à planilha…</span>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main role="main">
+
+    <!-- HERO + KPIs (barra única) -->
+    <section class="hero-strip" id="sec-hero">
+      <div class="hero-strip-head">
+        <div class="hero-strip-titles">
+          <div class="hero-strip-eyebrow">Ano letivo <span id="heroYear">—</span></div>
+          <h2 class="hero-strip-title" id="heroTitle">Painel de presenças em plenária</h2>
+          <p class="hero-strip-sub" id="heroSub">Carregando dados da planilha…</p>
+        </div>
+        <div class="hero-strip-progress">
+          <span class="progress-label">Freq. média</span>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="progress-value" id="progressValue">—</span>
+        </div>
+      </div>
+      <div class="hero-strip-kpis" id="kpiGrid">
+        <div class="hero-kpi">
+          <div class="hero-kpi-value">—</div>
+          <div class="hero-kpi-label">Quadro efetivo</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-value">—</div>
+          <div class="hero-kpi-label">Frequência média</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-value">—</div>
+          <div class="hero-kpi-label">Faltas não justificadas</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-value small">—</div>
+          <div class="hero-kpi-label">Reunião com menor presença</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-book-open hero-watermark" aria-hidden="true"></i>
+    </section>
+
+    <!-- CHAMADA RÁPIDA -->
+    <section class="panel" id="sec-chamada">
+      <div class="panel-head">
+        <div class="panel-icon green" aria-hidden="true">
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+        <div class="panel-titles">
+          <h2>Preenchimento rápido da chamada</h2>
+          <p>Cole a lista de nomes recebida na reunião — o sistema localiza cada pessoa automaticamente.</p>
+        </div>
+        <div class="panel-actions">
+          <select class="select" id="quickMeetingSelect" style="min-width:180px;"></select>
+          <button class="btn btn-outline btn-sm" id="btnClearMeeting" type="button">
+            <i class="fa-solid fa-eraser"></i> Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="quick-grid">
+          <div>
+            <label class="field-label" for="taPresentes">Presentes</label>
+            <div class="field-hint">Um nome por linha. O SIAPE é dispensável — o sistema reconhece a pessoa apenas pelo nome.</div>
+            <textarea class="input" id="taPresentes"
+              placeholder="Ex.: ANA PAULA ORNELLAS MAURIEL"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="taJustificadas">Ausências justificadas</label>
+            <div class="field-hint">Opcional: acrescente o motivo após um traço — médica, capacitação, pós-doutorado, prêmio.</div>
+            <textarea class="input" id="taJustificadas"
+              placeholder="Ex.: JAVIER BLANK — médica"></textarea>
+          </div>
+        </div>
+
+        <div class="quick-controls">
+          <label class="check muted">
+            <input type="checkbox" id="chkRestAusente" checked>
+            <span>Marcar os demais do quadro efetivo como <b>ausente</b></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="chkIncludeSubs">
+            <span>Incluir substitutos/colaboradores</span>
+          </label>
+          <div class="quick-actions">
+            <button class="btn btn-primary" id="btnApplyQuickfill" type="button">
+              <i class="fa-solid fa-check"></i> Aplicar à chamada
+            </button>
+          </div>
+        </div>
+
+        <div class="unmatched" id="unmatchedBox" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- QUADRO -->
+    <section class="panel" id="sec-quadro">
+      <div class="panel-head">
+        <div class="panel-icon gold" aria-hidden="true">
+          <i class="fa-solid fa-table-cells"></i>
+        </div>
+        <div class="panel-titles">
+          <h2 id="tableTitle">Quadro de presenças</h2>
+          <p>Clique em qualquer célula para corrigir — a alteração é gravada direto na planilha.</p>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <input class="input search" id="searchInput" type="text" placeholder="Buscar por nome…" autocomplete="off">
+        <button class="btn btn-outline btn-sm" id="btnAddPerson" type="button">
+          <i class="fa-solid fa-user-plus"></i> Adicionar pessoa
+        </button>
+        <div class="spacer"></div>
+        <span class="table-count" id="rowCount">—</span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="att" id="attTable">
+          <thead>
+            <tr><th class="col-name">Nome</th><th colspan="4"><div class="empty-state">carregando…</div></th></tr>
+          </thead>
+        </table>
+      </div>
+
+      <div class="legend" id="legendBar"></div>
+    </section>
+
+    <!-- ANÁLISES -->
+    <section class="dash-2col" id="sec-analise">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon green" aria-hidden="true">
+            <i class="fa-solid fa-chart-simple"></i>
+          </div>
+          <div class="panel-titles">
+            <h2>Comparecimento por reunião</h2>
+            <p>Presentes em cada plenária do ano.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="chartMeetings"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon gold" aria-hidden="true">
+            <i class="fa-solid fa-ranking-star"></i>
+          </div>
+          <div class="panel-titles">
+            <h2>Maiores índices de falta</h2>
+            <p>Faltas não justificadas no ano.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <ul class="rank-list" id="rankList"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="app-footer">
+  Dados lidos e gravados em tempo real na planilha
+  <b style="color:var(--ink-2);font-weight:600;">"Lista de Presenças em Plenária 2023–2026"</b>.
+</footer>
+
+<!-- MODAIS -->
+<div class="modal-backdrop" id="modalMeeting" role="dialog" aria-modal="true" aria-labelledby="modalMeetingTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalMeetingTitle">Nova reunião</h3></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="mMeetingLabel">Título da reunião</label>
+        <input class="input" type="text" id="mMeetingLabel" placeholder="Ex.: JANEIRO — 14.01.2027">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal="modalMeeting">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveMeeting" type="button">
+        <i class="fa-solid fa-plus"></i> Adicionar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalYear" role="dialog" aria-modal="true" aria-labelledby="modalYearTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalYearTitle">Criar novo ano</h3></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="mYearValue">Ano</label>
+        <input class="input" type="text" id="mYearValue" placeholder="Ex.: 2027" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="mYearSource">Copiar quadro de pessoas de</label>
+        <select class="select" id="mYearSource"></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal="modalYear">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveYear" type="button">
+        <i class="fa-solid fa-plus"></i> Criar ano
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalPerson" role="dialog" aria-modal="true" aria-labelledby="modalPersonTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalPersonTitle">Adicionar pessoa</h3></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="pName">Nome completo</label>
+        <input class="input" type="text" id="pName" placeholder="Ex.: Maria da Silva">
+      </div>
+      <div class="field">
+        <label for="pSiape">Número SIAPE (opcional)</label>
+        <input class="input" type="text" id="pSiape" placeholder="Ex.: 1234567" inputmode="numeric">
+        <span class="field-note">Armazenado apenas no banco de dados — nunca é exibido na dashboard.</span>
+      </div>
+      <div class="field">
+        <label>Vínculo</label>
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="pGroup" value="efetivo" checked> Quadro efetivo</label>
+          <label class="radio"><input type="radio" name="pGroup" value="substituto"> Substituto / colaborador</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal="modalPerson">Cancelar</button>
+      <button class="btn btn-primary" id="btnSavePerson" type="button">
+        <i class="fa-solid fa-user-plus"></i> Adicionar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalRemove" role="dialog" aria-modal="true" aria-labelledby="modalRemoveTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalRemoveTitle">Remover pessoa</h3></div>
+    <div class="modal-body">
+      <p style="margin:0;font-size:12px;color:var(--ink-2);line-height:1.45;">
+        Remover <b id="removeName" style="color:var(--ink-0);font-weight:600;"></b>
+        e toda a linha correspondente na planilha deste ano?
+        <span style="color:var(--danger);font-weight:600;">Esta ação não pode ser desfeita.</span>
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal="modalRemove">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmRemove" type="button">
+        <i class="fa-solid fa-trash-can"></i> Remover
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE IMPRESSÃO / RELATÓRIOS -->
+<div class="modal-backdrop" id="modalPrint" role="dialog" aria-modal="true" aria-labelledby="modalPrintTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalPrintTitle">Imprimir relatório</h3></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Seções a incluir</label>
+        <div class="modal-list">
+          <label class="check">
+            <input type="checkbox" id="prVisao" checked>
+            <span>Visão geral (indicadores e resumo)</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="prQuadro" checked>
+            <span>Quadro de presenças (tabela completa)</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="prAnalise" checked>
+            <span>Análises (comparecimento e faltas)</span>
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Filtrar por vínculo</label>
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="prGroup" value="todos" checked> Todos</label>
+          <label class="radio"><input type="radio" name="prGroup" value="efetivos"> Só efetivos</label>
+          <label class="radio"><input type="radio" name="prGroup" value="substitutos"> Só substitutos</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observação</label>
+        <span class="field-note">
+          Relatório do ano letivo <b id="prYearNote">—</b>. Use <b>Salvar como PDF</b> na janela de impressão
+          se quiser arquivar em vez de imprimir em papel.
+        </span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal="modalPrint">Cancelar</button>
+      <button class="btn btn-primary" id="btnDoPrint" type="button">
+        <i class="fa-solid fa-print"></i> Imprimir
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+(function(){
+"use strict";
+
+const STATUS = [
+  { code:"PRESENTE", label:"Presente", short:"Presente", cls:"st-presente", cat:"presente", color:"var(--ok)" },
+  { code:"AUSENTE", label:"Ausente", short:"Ausente", cls:"st-ausente", cat:"falta", color:"var(--danger)" },
+  { code:"FALTA JUSTIFICADA POR EMAIL", label:"Justificada (e-mail)",short:"Just. e-mail", cls:"st-just", cat:"justificada",color:"var(--warn)" },
+  { code:"LICENÇA MÉDICA", label:"Licença médica", short:"Lic. médica", cls:"st-medica", cat:"justificada",color:"var(--info)" },
+  { code:"LICENÇA CAPACITAÇÃO", label:"Licença capacitação", short:"Lic. capacit.",cls:"st-capacit", cat:"justificada",color:"var(--brand)" },
+  { code:"AFASTAMENTO PÓS-DOUTORADO", label:"Afastamento pós-doc", short:"Afast. pós-doc",cls:"st-posdoc", cat:"justificada",color:"var(--gold)" },
+  { code:"LICENÇA PRÊMIO", label:"Licença prêmio", short:"Lic. prêmio", cls:"st-premio", cat:"justificada",color:"var(--warn)" },
+  { code:"FIM DE CONTRATO", label:"Fim de contrato", short:"Fim contrato", cls:"st-fim", cat:"neutro", color:"var(--ink-3)" },
+  { code:"", label:"— (em branco)", short:"—", cls:"st-empty", cat:"neutro", color:"var(--line-2)" }
+];
+const STATUS_MAP = Object.fromEntries(STATUS.map(s => [s.code, s]));
+function statusMeta(code){ return STATUS_MAP[code] || STATUS_MAP[""]; }
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function normName(s){
+  return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim().toUpperCase();
+}
+
+function nomeVisivel(nome){
+  return String(nome == null ? "" : nome).replace(/\s*[\(\[]\s*SIAPE\b[^\)\]]*[\)\]]/gi, "").replace(/\s*[-–—]\s*SIAPE\b[^\n]*$/gi, "").replace(/\s*\bSIAPE\b[:\s]*\d+\s*$/gi, "").replace(/\s{2,}/g, " ").trim();
+}
+
+function call(fn, ...args){
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+  });
+}
+
+const sideDot = document.getElementById("sideDot");
+const sideStatus = document.getElementById("sideStatus");
+
+function setStatus(text, kind){
+  sideStatus.textContent = text;
+  sideDot.classList.remove("is-busy","is-err");
+  if(kind === "err") sideDot.classList.add("is-err");
+  else if(kind === "warn" || kind === "busy") sideDot.classList.add("is-busy");
+}
+
+function toast(msg, kind){
+  const host = document.getElementById("toastHost");
+  const t = document.createElement("div");
+  t.className = "toast" + (kind ? " " + kind : "");
+  t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(() => {
+    t.style.transition = "opacity .28s var(--ease), transform .28s var(--ease)";
+    t.style.opacity = "0";
+    t.style.transform = "translateY(6px)";
+    setTimeout(() => t.remove(), 300);
+  }, 3600);
+}
+
+let anos = [];
+let anoAtual = null;
+let cache = {};
+let searchTerm = "";
+
+const sidebar = document.getElementById("appSidebar");
+const shell = document.getElementById("appShell");
+const sidebarToggle = document.getElementById("sidebarToggle");
+
+function applySidebarState(collapsed, persist=true){
+  sidebar.classList.toggle("is-collapsed", collapsed);
+  shell.classList.toggle("is-collapsed", collapsed);
+  sidebarToggle.innerHTML = collapsed ? '<i class="fa-solid fa-bars"></i>' : '<i class="fa-solid fa-xmark"></i>';
+  if(persist){
+    try{ localStorage.setItem("ssn_sidebar_collapsed", collapsed ? "1" : "0"); }catch(e){}
+  }
+}
+(function initSidebar(){
+  let collapsed = false;
+  try{ collapsed = localStorage.getItem("ssn_sidebar_collapsed") === "1"; }catch(e){}
+  applySidebarState(collapsed, false);
+})();
+sidebarToggle.addEventListener("click", () => {
+  applySidebarState(!sidebar.classList.contains("is-collapsed"));
+});
+
+async function iniciar(){
+  try{
+    anos = await call("listarAnos");
+    if(anos.length === 0){
+      setStatus("nenhuma aba de ano encontrada", "err");
+      return;
+    }
+    anoAtual = anos[anos.length - 1];
+    setStatus("sincronizado com a planilha");
+    renderTabs();
+    await carregarAno(anoAtual);
+  }catch(e){
+    setStatus("erro ao conectar", "err");
+    toast("Erro ao carregar anos: " + e.message, "err");
+  }
+}
+
+async function carregarAno(ano){
+  anoAtual = ano;
+  renderTabs();
+  setStatus("carregando " + ano + "…", "busy");
+  try{
+    const dados = await call("getDadosAno", ano);
+    cache[ano] = dados;
+    setStatus("sincronizado com a planilha");
+    renderAll();
+  }catch(e){
+    setStatus("erro ao carregar", "err");
+    toast("Erro ao carregar " + ano + ": " + e.message, "err");
+  }
+}
+
+function yd(){ return cache[anoAtual]; }
+
+function personStats(p, datas){
+  let presencas = 0, faltas = 0, justificadas = 0;
+  datas.forEach(d => {
+    const code = p.presencas[d] || "";
+    if(code === "" || code === "FIM DE CONTRATO") return;
+    const meta = statusMeta(code);
+    if(meta.cat === "presente") presencas++;
+    else if(meta.cat === "falta") faltas++;
+    else if(meta.cat === "justificada") justificadas++;
+  });
+  const base = presencas + faltas;
+  const freq = base > 0 ? Math.round((presencas / base) * 100) : null;
+  return { presencas, faltas, justificadas, freq };
+}
+
+function meetingStats(dataLabel, docentes){
+  let presentes = 0, ausentes = 0, justificadas = 0, total = 0;
+  docentes.forEach(p => {
+    const code = p.presencas[dataLabel] || "";
+    if(code === "") return;
+    const meta = statusMeta(code);
+    if(meta.cat === "presente") presentes++;
+    else if(meta.cat === "falta") ausentes++;
+    else if(meta.cat === "justificada") justificadas++;
+    if(code !== "FIM DE CONTRATO") total++;
+  });
+  return { presentes, ausentes, justificadas, total };
+}
+
+function renderAll(){
+  renderTabs();
+  renderQuickfillSelect();
+  renderHero();
+  renderStats();
+  renderTable();
+  renderLegend();
+  renderChart();
+  renderRanking();
+  renderBadges();
+  document.getElementById("tableTitle").textContent = "Quadro de presenças — " + anoAtual;
+  document.getElementById("metaYear").textContent = anoAtual || "—";
+}
+
+function renderBadges(){
+  const d = yd(); if(!d) return;
+  const efetivos = d.docentes.filter(p => !p.substituto).length;
+  const total = d.docentes.length;
+  document.getElementById("badgeMeetings").textContent = d.datas.length;
+  const badgePeople = document.getElementById("badgePeople");
+  badgePeople.textContent = efetivos + "/" + total;
+  badgePeople.classList.toggle("is-complete", total > 0);
+}
+
+function renderTabs(){
+  const grid = document.getElementById("yearGrid");
+  grid.innerHTML = "";
+  if(anos.length === 0){
+    grid.innerHTML = '<span class="year-pill" style="grid-column:span 2;opacity:.6;cursor:default;">sem anos</span>';
+    return;
+  }
+  anos.forEach(y => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "year-pill" + (y === anoAtual ? " active" : "");
+    btn.textContent = y;
+    btn.addEventListener("click", () => { if(y !== anoAtual) carregarAno(y); });
+    grid.appendChild(btn);
+  });
+}
+
+function renderHero(){
+  const d = yd(); if(!d) return;
+  const efetivos = d.docentes.filter(p => !p.substituto);
+  document.getElementById("heroYear").textContent = anoAtual;
+
+  let sumFreq = 0, countFreq = 0;
+  efetivos.forEach(p => {
+    const s = personStats(p, d.datas);
+    if(s.freq !== null){ sumFreq += s.freq; countFreq++; }
+  });
+  const mediaFreq = countFreq > 0 ? Math.round(sumFreq / countFreq) : 0;
+
+  document.getElementById("heroSub").textContent =
+    "Acompanhe presenças, faltas e justificativas das plenárias do Departamento. " +
+    d.docentes.length + " nomes em " + d.datas.length +
+    " reunião(ões), com frequência média de " + mediaFreq + "% no quadro efetivo.";
+
+  document.getElementById("metaDocentes").textContent =
+    efetivos.length + " efetivos · " + (d.docentes.length - efetivos.length) + " subs.";
+  document.getElementById("metaReunioes").textContent = d.datas.length;
+
+  const bar = document.getElementById("progressBar");
+  const fill = document.getElementById("progressFill");
+  const val = document.getElementById("progressValue");
+  fill.style.width = Math.min(100, Math.max(0, mediaFreq)) + "%";
+  val.textContent = mediaFreq + "%";
+  bar.setAttribute("aria-valuenow", mediaFreq);
+}
+
+function renderStats(){
+  const d = yd(); if(!d) return;
+  const efetivos = d.docentes.filter(p => !p.substituto);
+
+  let sumFreq = 0, countFreq = 0, totalFaltas = 0, totalJust = 0;
+  efetivos.forEach(p => {
+    const s = personStats(p, d.datas);
+    if(s.freq !== null){ sumFreq += s.freq; countFreq++; }
+    totalFaltas += s.faltas;
+    totalJust += s.justificadas;
+  });
+  const mediaFreq = countFreq > 0 ? Math.round(sumFreq / countFreq) : 0;
+
+  let worst = null, worstRate = 101;
+  d.datas.forEach(dt => {
+    const ms = meetingStats(dt, efetivos);
+    if(ms.total > 0){
+      const rate = (ms.presentes / ms.total) * 100;
+      if(rate < worstRate){ worstRate = rate; worst = dt; }
+    }
+  });
+
+  const kpiGrid = document.getElementById("kpiGrid");
+  const kpis = kpiGrid.querySelectorAll(".hero-kpi");
+
+  kpis[0].innerHTML = `
+    <div class="hero-kpi-value">${efetivos.length}<span class="kpi-unit">/${d.docentes.length}</span></div>
+    <div class="hero-kpi-label">Quadro efetivo</div>
+    <div class="hero-kpi-sub">${d.docentes.length - efetivos.length} substitutos</div>`;
+
+  kpis[1].innerHTML = `
+    <div class="hero-kpi-value">${mediaFreq}<span class="kpi-unit">%</span></div>
+    <div class="hero-kpi-label">Frequência média</div>
+    <div class="hero-kpi-sub">presenças ÷ (presenças + faltas)</div>`;
+
+  kpis[2].innerHTML = `
+    <div class="hero-kpi-value">${totalFaltas}</div>
+    <div class="hero-kpi-label">Faltas não justificadas</div>
+    <div class="hero-kpi-sub">${totalJust} justificadas no ano</div>`;
+
+  kpis[3].innerHTML = `
+    <div class="hero-kpi-value small">${worst ? escapeHtml(worst) : "—"}</div>
+    <div class="hero-kpi-label">Reunião com menor presença</div>
+    <div class="hero-kpi-sub">${worst ? Math.round(worstRate) + "% de comparecimento" : "sem dados suficientes"}</div>`;
+}
+
+function renderQuickfillSelect(){
+  const d = yd();
+  const sel = document.getElementById("quickMeetingSelect");
+  if(!d || d.datas.length === 0){
+    sel.innerHTML = `<option value="">Nenhuma reunião cadastrada</option>`;
+    return;
+  }
+  sel.innerHTML = d.datas.map(dt => `<option value="${escapeHtml(dt)}">${escapeHtml(dt)}</option>`).join("");
+  sel.value = d.datas[d.datas.length - 1];
+}
+
+function statusOptionsHtml(selected){
+  return STATUS.map(s => `<option value="${escapeHtml(s.code)}" ${s.code === selected ? "selected" : ""}>${escapeHtml(s.short)}</option>`).join("");
+}
+
+function freqColor(freq){
+  if(freq === null) return "var(--ink-3)";
+  if(freq >= 75) return "var(--ok)";
+  if(freq >= 50) return "var(--warn)";
+  return "var(--danger)";
+}
+
+function renderTable(){
+  const d = yd(); if(!d) return;
+  const table = document.getElementById("attTable");
+  const term = normName(searchTerm);
+
+  let head = `<thead><tr><th class="col-name">Nome</th>`;
+  d.datas.forEach(dt => {
+    head += `<th>
+      <span>${escapeHtml(dt)}</span>
+      <button class="th-del" type="button" data-del-meeting="${escapeHtml(dt)}" title="Remover esta reunião">
+        remover ×
+      </button>
+    </th>`;
+  });
+  head += `<th class="col-num">Pres.</th>
+           <th class="col-num">Falt.</th>
+           <th class="col-num">Just.</th>
+           <th class="col-freq">Freq.</th>
+           <th aria-label="Ações"></th></tr></thead>`;
+
+  const groups = [
+    { sub:false, label:"Quadro efetivo" },
+    { sub:true,  label:"Quadro substitutos / colaboradores" }
+  ];
+
+  let body = "<tbody>";
+  let visibleCount = 0;
+
+  groups.forEach(g => {
+    const people = d.docentes.filter(p => p.substituto === g.sub && (!term || normName(p.nome).includes(term)));
+    if(people.length === 0) return;
+
+    body += `<tr class="group-row" data-sub="${g.sub}"><td colspan="${d.datas.length + 6}">${g.label} · ${people.length}</td></tr>`;
+
+    people.slice().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR")).forEach(p => {
+        visibleCount++;
+        const s = personStats(p, d.datas);
+        const nomeExibicao = nomeVisivel(p.nome);
+
+        body += `<tr data-nome="${escapeHtml(p.nome)}" data-sub="${p.substituto}">
+          <td class="col-name">
+            <div class="person-name">${escapeHtml(nomeExibicao)}</div>
+          </td>`;
+
+        d.datas.forEach(dt => {
+          const code = p.presencas[dt] || "";
+          const meta = statusMeta(code);
+          body += `<td>
+            <select class="cell-status ${meta.cls}"
+                    data-nome="${escapeHtml(p.nome)}"
+                    data-data="${escapeHtml(dt)}"
+                    aria-label="Status de ${escapeHtml(nomeExibicao)} em ${escapeHtml(dt)}">
+              ${statusOptionsHtml(code)}
+            </select>
+          </td>`;
+        });
+
+        body += `<td class="col-num" data-role="presencas">${s.presencas}</td>
+                 <td class="col-num" data-role="faltas">${s.faltas}</td>
+                 <td class="col-num" data-role="justificadas">${s.justificadas}</td>
+                 <td class="col-freq" data-role="freq"
+                     style="color:${freqColor(s.freq)}">
+                   ${s.freq === null ? "—" : s.freq + "%"}
+                 </td>
+                 <td class="col-actions">
+                   <button class="row-del" type="button"
+                           data-del-person="${escapeHtml(p.nome)}"
+                           title="Remover pessoa" aria-label="Remover ${escapeHtml(nomeExibicao)}">
+                     ×
+                   </button>
+                 </td>
+               </tr>`;
+      });
+  });
+
+  body += "</tbody>";
+
+  table.innerHTML = visibleCount === 0
+    ? head + `<tbody><tr><td colspan="${d.datas.length + 6}">
+        <div class="empty-state">Nenhuma pessoa encontrada.</div>
+      </td></tr></tbody>`
+    : head + body;
+
+  document.getElementById("rowCount").textContent = visibleCount + " pessoa(s) exibida(s)";
+
+  table.querySelectorAll("select.cell-status").forEach(sel => sel.addEventListener("change", onCellChange));
+  table.querySelectorAll("[data-del-meeting]").forEach(btn => btn.addEventListener("click", () => deleteMeeting(btn.getAttribute("data-del-meeting"))));
+  table.querySelectorAll("[data-del-person]").forEach(btn => btn.addEventListener("click", () => askRemovePerson(btn.getAttribute("data-del-person"))));
+}
+
+async function onCellChange(e){
+  const sel = e.target;
+  const nome = sel.getAttribute("data-nome");
+  const dataLabel = sel.getAttribute("data-data");
+  const novoStatus = sel.value;
+  const d = yd();
+  const person = d.docentes.find(p => p.nome === nome);
+  if(!person) return;
+  const anterior = person.presencas[dataLabel] || "";
+
+  sel.disabled = true;
+  setStatus("salvando…", "busy");
+
+  if(novoStatus === "") delete person.presencas[dataLabel];
+  else person.presencas[dataLabel] = novoStatus;
+
+  sel.className = "cell-status " + statusMeta(novoStatus).cls;
+
+  const row = sel.closest("tr");
+  const s = personStats(person, d.datas);
+  row.querySelector('[data-role="presencas"]').textContent = s.presencas;
+  row.querySelector('[data-role="faltas"]').textContent = s.faltas;
+  row.querySelector('[data-role="justificadas"]').textContent = s.justificadas;
+  const freqCell = row.querySelector('[data-role="freq"]');
+  freqCell.textContent = s.freq === null ? "—" : s.freq + "%";
+  freqCell.style.color = freqColor(s.freq);
+
+  renderStats(); renderChart(); renderRanking(); renderHero();
+
+  try{
+    await call("salvarPresenca", anoAtual, nome, dataLabel, novoStatus);
+    setStatus("salvo às " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+  }catch(err){
+    if(anterior === "") delete person.presencas[dataLabel];
+    else person.presencas[dataLabel] = anterior;
+    sel.value = anterior;
+    sel.className = "cell-status " + statusMeta(anterior).cls;
+    setStatus("erro ao salvar", "err");
+    toast("Não foi possível salvar: " + err.message, "err");
+  }
+  sel.disabled = false;
+}
+
+function renderLegend(){
+  document.getElementById("legendBar").innerHTML =
+    STATUS.filter(s => s.code !== "").map(s => `
+      <span class="item">
+        <span class="dot" style="background:${s.color}"></span>
+        ${escapeHtml(s.label)}
+      </span>`).join("");
+}
+
+function renderChart(){
+  const d = yd();
+  const host = document.getElementById("chartMeetings");
+  const efetivos = d.docentes.filter(p => !p.substituto);
+
+  if(d.datas.length === 0){
+    host.innerHTML = `<div class="empty-state">Nenhuma reunião cadastrada ainda.</div>`;
+    return;
+  }
+  const maxP = Math.max(1, ...d.datas.map(dt => meetingStats(dt, efetivos).presentes));
+
+  host.innerHTML = d.datas.map(dt => {
+    const ms = meetingStats(dt, efetivos);
+    const pct = Math.round((ms.presentes / maxP) * 100);
+    return `<div class="chart-row">
+      <div class="chart-label" title="${escapeHtml(dt)}">${escapeHtml(dt)}</div>
+      <div class="chart-track">
+        <div class="chart-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="chart-val">${ms.presentes} pres.</div>
+    </div>`;
+  }).join("");
+}
+
+function renderRanking(){
+  const d = yd();
+  const efetivos = d.docentes.filter(p => !p.substituto);
+  const ranked = efetivos
+    .map(p => ({ p, s: personStats(p, d.datas) }))
+    .filter(r => r.s.faltas > 0)
+    .sort((a,b) => b.s.faltas - a.s.faltas)
+    .slice(0, 8);
+
+  const list = document.getElementById("rankList");
+  if(ranked.length === 0){
+    list.innerHTML = `<div class="empty-state">Sem faltas registradas.</div>`;
+    return;
+  }
+  list.innerHTML = ranked.map((r,i) => `
+    <li>
+      <span class="rn">
+        <span class="rn-badge">${i+1}</span>
+        <span class="rn-name" title="${escapeHtml(nomeVisivel(r.p.nome))}">
+          ${escapeHtml(nomeVisivel(r.p.nome))}
+        </span>
+      </span>
+      <span class="rn-count">${r.s.faltas} falta(s)</span>
+    </li>`).join("");
+}
+
+function parseNameList(text){
+  return text.split(/\n/).map(s => s.trim()).filter(Boolean);
+}
+function detectJustifiedStatus(motiveText){
+  const t = normName(motiveText);
+  if(!t) return "FALTA JUSTIFICADA POR EMAIL";
+  if(t.includes("MEDIC")) return "LICENÇA MÉDICA";
+  if(t.includes("CAPACIT")) return "LICENÇA CAPACITAÇÃO";
+  if(t.includes("POS-DOUT") || t.includes("POS DOUT") || t.includes("POSDOC")) return "AFASTAMENTO PÓS-DOUTORADO";
+  if(t.includes("PREMIO")) return "LICENÇA PRÊMIO";
+  return "FALTA JUSTIFICADA POR EMAIL";
+}
+function findPersonByName(name, docentes){
+  const n = normName(name);
+  return docentes.find(p => normName(p.nome) === n);
+}
+
+async function applyQuickfill(){
+  const dataLabel = document.getElementById("quickMeetingSelect").value;
+  if(!dataLabel){
+    toast("Cadastre uma reunião antes de preencher a chamada.", "warn");
+    return;
+  }
+  const d = yd();
+  const presentesLines = parseNameList(document.getElementById("taPresentes").value);
+  const justLines = parseNameList(document.getElementById("taJustificadas").value);
+  const includeSubs = document.getElementById("chkIncludeSubs").checked;
+  const markRest = document.getElementById("chkRestAusente").checked;
+
+  const mudancas = [];
+  const unmatched = [];
+  const touched = new Set();
+
+  presentesLines.forEach(line => {
+    const person = findPersonByName(line, d.docentes);
+    if(person){
+      mudancas.push({ nomeDocente: person.nome, dataLabel, novoStatus:"PRESENTE" });
+      touched.add(person.nome);
+    } else unmatched.push(line);
+  });
+
+  justLines.forEach(line => {
+    const parts = line.split(/\s*[-–—:]\s*/);
+    const person = findPersonByName(parts[0], d.docentes);
+    if(person){
+      mudancas.push({
+        nomeDocente: person.nome, dataLabel,
+        novoStatus: detectJustifiedStatus(parts.slice(1).join(" "))
+      });
+      touched.add(person.nome);
+    } else unmatched.push(parts[0]);
+  });
+
+  if(markRest){
+    d.docentes.forEach(p => {
+      if(p.substituto && !includeSubs) return;
+      if(touched.has(p.nome)) return;
+      if(!p.presencas[dataLabel]){
+        mudancas.push({ nomeDocente: p.nome, dataLabel, novoStatus:"AUSENTE" });
+      }
+    });
+  }
+
+  const box = document.getElementById("unmatchedBox");
+  if(unmatched.length){
+    box.style.display = "block";
+    box.innerHTML =
+      `<strong>${unmatched.length} nome(s) não encontrados</strong> no quadro deste ano. ` +
+      `Confira a grafia (precisa bater com o nome na planilha):<br>` +
+      unmatched.map(u => `<span class="chip">${escapeHtml(u)}</span>`).join("");
+  } else {
+    box.style.display = "none";
+    box.innerHTML = "";
+  }
+
+  if(mudancas.length === 0){ toast("Nada para aplicar.", "warn"); return; }
+
+  setStatus("salvando chamada…", "busy");
+  try{
+    const res = await call("salvarPresencasEmLote", anoAtual, mudancas);
+    mudancas.forEach(m => {
+      const p = d.docentes.find(x => x.nome === m.nomeDocente);
+      if(p){
+        if(m.novoStatus === "") delete p.presencas[m.dataLabel];
+        else p.presencas[m.dataLabel] = m.novoStatus;
+      }
+    });
+    renderTable(); renderStats(); renderChart(); renderRanking(); renderHero();
+    setStatus("sincronizado com a planilha");
+    toast(`Chamada aplicada: ${res.aplicadas} célula(s) atualizadas na planilha.`);
+  }catch(err){
+    setStatus("erro ao salvar", "err");
+    toast("Erro ao aplicar chamada: " + err.message, "err");
+  }
+}
+
+async function clearMeetingFill(){
+  const dataLabel = document.getElementById("quickMeetingSelect").value;
+  if(!dataLabel) return;
+  const d = yd();
+  const mudancas = d.docentes
+    .filter(p => p.presencas[dataLabel])
+    .map(p => ({ nomeDocente: p.nome, dataLabel, novoStatus:"" }));
+
+  if(mudancas.length === 0) return;
+
+  setStatus("limpando reunião…", "busy");
+  try{
+    await call("salvarPresencasEmLote", anoAtual, mudancas);
+    d.docentes.forEach(p => delete p.presencas[dataLabel]);
+    renderTable(); renderStats(); renderChart(); renderRanking(); renderHero();
+    setStatus("sincronizado com a planilha");
+    toast("Preenchimento da reunião foi limpo.");
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+}
+
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+
+document.querySelectorAll("[data-close-modal]").forEach(b => {
+  b.addEventListener("click", () => closeModal(b.getAttribute("data-close-modal")));
+});
+document.querySelectorAll(".modal-backdrop").forEach(bd => {
+  bd.addEventListener("click", e => { if(e.target === bd) bd.classList.remove("open"); });
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    document.querySelectorAll(".modal-backdrop.open").forEach(bd => bd.classList.remove("open"));
+  }
+});
+
+function openYearModal(){
+  const srcSel = document.getElementById("mYearSource");
+  srcSel.innerHTML = anos.map(y =>
+    `<option value="${y}" ${y === anoAtual ? "selected" : ""}>${y}</option>`
+  ).join("");
+  document.getElementById("mYearValue").value =
+    (parseInt(anos[anos.length - 1], 10) + 1) || "";
+  openModal("modalYear");
+}
+document.getElementById("btnNewYear").addEventListener("click", openYearModal);
+
+document.getElementById("btnAddMeeting").addEventListener("click", () => {
+  document.getElementById("mMeetingLabel").value = "";
+  openModal("modalMeeting");
+});
+document.getElementById("btnSaveMeeting").addEventListener("click", async () => {
+  const label = document.getElementById("mMeetingLabel").value.trim();
+  if(!label){ toast("Informe o título da reunião.", "warn"); return; }
+  closeModal("modalMeeting");
+  setStatus("adicionando reunião…", "busy");
+  try{
+    await call("adicionarPlenaria", anoAtual, label);
+    await carregarAno(anoAtual);
+    toast(`Reunião "${label}" adicionada.`);
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+document.getElementById("btnSaveYear").addEventListener("click", async () => {
+  const y = document.getElementById("mYearValue").value.trim();
+  if(!/^\d{4}$/.test(y)){ toast("Informe um ano válido, ex.: 2027.", "warn"); return; }
+  const src = document.getElementById("mYearSource").value;
+  closeModal("modalYear");
+  setStatus("criando ano…", "busy");
+  try{
+    await call("criarAno", y, src);
+    anos = await call("listarAnos");
+    toast(`Ano ${y} criado a partir de ${src}.`);
+    await carregarAno(y);
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+document.getElementById("btnAddPerson").addEventListener("click", () => {
+  document.getElementById("pName").value = "";
+  document.getElementById("pSiape").value = "";
+  document.querySelector('input[name="pGroup"][value="efetivo"]').checked = true;
+  openModal("modalPerson");
+});
+document.getElementById("btnSavePerson").addEventListener("click", async () => {
+  const name = document.getElementById("pName").value.trim();
+  if(!name){ toast("Informe o nome.", "warn"); return; }
+  const siape = document.getElementById("pSiape").value.trim();
+  const substituto = document.querySelector('input[name="pGroup"]:checked').value === "substituto";
+  const nomeCompleto = siape ? `${name} (SIAPE ${siape})` : name;
+  closeModal("modalPerson");
+  setStatus("adicionando pessoa…", "busy");
+  try{
+    await call("adicionarDocente", anoAtual, nomeCompleto, substituto);
+    await carregarAno(anoAtual);
+    toast(`"${nomeVisivel(nomeCompleto)}" adicionado(a).`);
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+let removeTargetNome = null;
+function askRemovePerson(nome){
+  removeTargetNome = nome;
+  document.getElementById("removeName").textContent = nomeVisivel(nome);
+  openModal("modalRemove");
+}
+document.getElementById("btnConfirmRemove").addEventListener("click", async () => {
+  if(!removeTargetNome) return;
+  const nome = removeTargetNome;
+  removeTargetNome = null;
+  closeModal("modalRemove");
+  setStatus("removendo…", "busy");
+  try{
+    await call("removerDocente", anoAtual, nome);
+    await carregarAno(anoAtual);
+    toast("Pessoa removida.");
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+async function deleteMeeting(dataLabel){
+  if(!confirm(`Remover a reunião "${dataLabel}" e todos os status lançados nela?`)) return;
+  setStatus("removendo reunião…", "busy");
+  try{
+    await call("removerPlenaria", anoAtual, dataLabel);
+    await carregarAno(anoAtual);
+    toast(`Reunião "${dataLabel}" removida.`);
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+}
+
+document.getElementById("btnApplyQuickfill").addEventListener("click", applyQuickfill);
+document.getElementById("btnClearMeeting").addEventListener("click", clearMeetingFill);
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  renderTable();
+});
+
+document.querySelectorAll(".nav-item").forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if(href && href.startsWith("#")){
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if(target) target.scrollIntoView({ behavior:"smooth", block:"start" });
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      a.classList.add("active");
+    }
+  });
+});
+
+document.getElementById("btnPrint").addEventListener("click", () => {
+  document.getElementById("prYearNote").textContent = anoAtual || "—";
+  openModal("modalPrint");
+});
+
+document.getElementById("btnDoPrint").addEventListener("click", () => {
+  const incluiVisao   = document.getElementById("prVisao").checked;
+  const incluiQuadro  = document.getElementById("prQuadro").checked;
+  const incluiAnalise = document.getElementById("prAnalise").checked;
+
+  if(!incluiVisao && !incluiQuadro && !incluiAnalise){
+    toast("Selecione ao menos uma seção para imprimir.", "warn");
+    return;
+  }
+
+  const vinculo = document.querySelector('input[name="prGroup"]:checked').value;
+
+  closeModal("modalPrint");
+
+  const b = document.body;
+  b.classList.toggle("pv-off", !incluiVisao);
+  b.classList.toggle("pq-off", !incluiQuadro);
+  b.classList.toggle("pa-off", !incluiAnalise);
+  b.classList.toggle("only-efetivos", vinculo === "efetivos");
+  b.classList.toggle("only-subs",     vinculo === "substitutos");
+
+  buildPrintHeader({ incluiVisao, incluiQuadro, incluiAnalise, vinculo });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.print();
+    setTimeout(cleanupPrint, 800);
+  }));
+});
+
+function buildPrintHeader({ incluiVisao, incluiQuadro, incluiAnalise, vinculo }){
+  cleanupPrint();
+
+  const d = yd();
+  const emissao = new Date().toLocaleString("pt-BR");
+  const secoes = [];
+  if(incluiVisao)   secoes.push("Visão geral");
+  if(incluiQuadro)  secoes.push("Quadro de presenças");
+  if(incluiAnalise) secoes.push("Análises");
+
+  const vinculoLabel =
+    vinculo === "efetivos"   ? "somente quadro efetivo" :
+    vinculo === "substitutos"? "somente substitutos/colaboradores" :
+    "todos os vínculos";
+
+  const el = document.createElement("div");
+  el.id = "printHeader";
+  el.className = "print-only";
+  el.innerHTML = `
+    <div class="print-header-brand">
+      <div>
+        <div class="print-header-title">Livro de Presenças — Plenária SSN/UFF</div>
+        <div class="print-header-sub">Departamento de Serviço Social de Niterói · Universidade Federal Fluminense</div>
+      </div>
+      <div class="print-header-meta">
+        <div>Ano letivo: <b>${escapeHtml(anoAtual || "—")}</b></div>
+        <div>Emitido em: <b>${escapeHtml(emissao)}</b></div>
+      </div>
+    </div>
+    <div class="print-header-filters">
+      Seções: <em>${escapeHtml(secoes.join(" · "))}</em>
+      Vínculo: <em>${escapeHtml(vinculoLabel)}</em>
+      ${d ? `<em>${d.datas.length} reunião(ões)</em>` : ""}
+    </div>
+  `;
+  const main = document.querySelector(".shell > main");
+  if(main) main.insertBefore(el, main.firstChild);
+}
+
+function cleanupPrint(){
+  document.body.classList.remove("pv-off","pq-off","pa-off","only-efetivos","only-subs");
+  const h = document.getElementById("printHeader");
+  if(h) h.remove();
+}
+window.addEventListener("afterprint", cleanupPrint);
+
+document.getElementById("btnExport").addEventListener("click", async () => {
+  if(typeof XLSX === "undefined"){
+    toast("Não foi possível carregar o módulo de exportação.", "err");
+    return;
+  }
+  setStatus("gerando excel…", "busy");
+  try{
+    const wb = XLSX.utils.book_new();
+    for(const y of anos){
+      const dados = cache[y] || await call("getDadosAno", y);
+      cache[y] = dados;
+      const header = ["DOCENTE", ...dados.datas, "PRESENÇAS","FALTAS","JUSTIFICADA","FREQUÊNCIA %"];
+      const rows = [header];
+
+      [false, true].forEach(sub => {
+        const people = dados.docentes
+          .filter(p => p.substituto === sub)
+          .sort((a,b) => nomeVisivel(a.nome).localeCompare(nomeVisivel(b.nome), "pt-BR"));
+        if(people.length === 0) return;
+        rows.push([sub ? "QUADRO SUBSTITUTOS/COLABORADORES" : "QUADRO EFETIVO"]);
+        people.forEach(p => {
+          const s = personStats(p, dados.datas);
+          const row = [nomeVisivel(p.nome)];
+          dados.datas.forEach(dt => row.push(p.presencas[dt] || ""));
+          row.push(s.presencas, s.faltas, s.justificadas, s.freq === null ? "" : s.freq + "%");
+          rows.push(row);
+        });
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [
+        { wch:36 },
+        ...dados.datas.map(() => ({ wch:16 })),
+        { wch:9 },{ wch:9 },{ wch:9 },{ wch:14 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, y);
+    }
+    XLSX.writeFile(wb, "Lista_de_Presencas_em_Plenaria.xlsx");
+    setStatus("sincronizado com a planilha");
+    toast("Planilha exportada.");
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro ao exportar: " + err.message, "err");
+  }
+});
+
+iniciar();
+
+})();
+</script>
+</body>
+</html>
+

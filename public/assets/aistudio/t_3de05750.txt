@@ -1,0 +1,920 @@
+/* ============================================================
+   DASHBOARD SEI — BACKEND ROBUSTO v2
+   Corrigido para planilhas com células mescladas
+   ============================================================ */
+
+/* ============================================================
+   1. CONFIGURAÇÃO
+   ============================================================ */
+const PLANILHA_ID        = '1ZkVB2lGLsLEbOmERer8ip3nD2lKIKAph6663fzHErao';  // Planilha base Acompanhamento SEI
+const ABA_PRINCIPAL      = 'Página1';
+const ABA_HIST_ENC       = 'HistóricoEncaminhamentos';
+const ABA_CONFIG         = 'Config';
+const PREFIXO_BACKUP     = 'Backup_';
+const EMAIL_CHEFIA       = '';  // Ex.: 'chefia@uff.br'
+const UNIDADE_PRINCIPAL  = 'SSN';
+const MAX_BACKUPS        = 30;
+
+const UNIDADES_UFF = [
+  'SSN','SGS','CPROT/AD','DACQ/CPD','PROGEPE','PROGRAD','PROAD','PROPLAN',
+  'GAR','RET','SGCS/GAR','OUV/GAR','EDUFF/GAR','SCS',
+  'CPD/GEPE','CPTA/GEPE','DAP/GEPE','CASQ/GEPE','SA/GEPE','SAA/GEPE',
+  'DAC/CRL','DBE/CRL','DDV/CRL','CCPP/DAP','DPA/CCPP','DPAP/CCPP',
+  'DGLD/CPD','DGD/CPTA','DGL/CPTA','CRL/DAP','SAG/DAP',
+  'DPS/CASQ','DAS/CASQ','DPVS/CASQ',
+  'COF/GRAD','SA/GRAD','DAE/GRAD','CAEG/GRAD','COSEAC','CEAD/GRAD',
+  'DA/COSEAC','DO/COSEAC','DI/COSEAC',
+  'CAD/GAR','SADM/CAD','SAPT/CAD',
+  'CCI/SCS','CCS/SCS','DRI/CCI','DAI/CCI','DCI/CCS','DMS/CCS','SA/SCS',
+  'DSS/CAS','CGME/AES','DAO/CGME',
+  'DPD/CAEG','DAV/CAEG','DAC/CAEG','DAFP/CAEG',
+  'DPD/CGDA','DPR/CPP','DMO/CPP','DES/CPP','SA/DES',
+  'SCCD/DAE','SRAD/DAE','SA/DAE','SAA/DAE','DCCD/DAE','SRDI/DCCD','DRAD/DAE','SRDS/DRAD',
+  'COLUNI','EEGP/GEPE','GAF/GEPE','GPD/GEPE','GPF/GEPE',
+  'CT/SCS','CTV/SCS',
+  'PRG','PROPPI','PROEX','PROPP','PROPET','PROAES',
+  'HUAP','HU','DIG/HU','DAC/HU','SADIG/HU','SADME/HU','DME/HU',
+  'ESS','ICHF','ICHS','ICM','IB','IQ','IF','IM','IGEO','ILE',
+  'CEART','CCS','CCH','CT','EG','EDUFF'
+];
+
+const COL = {
+  numero:0, tipo:1, interessados:2, data:3, unidade:4, usuario:5,
+  descricao:6, situacao:7,
+  pendencia:8, unidadeEnc:9, vistoSSN:10, cienciaChefia:11, cienciaInteressado:12,
+  encaminhado:13, dataEncaminhamento:14, linkDocumento:15, unidadeOrigem:16,
+  historicoJSON:17
+};
+const NUM_COLS = 18;
+
+const HEADERS = [
+  'Nº Processo','Tipo de Processo','Interessados','Data','Unidade','Usuário',
+  'Encaminhamento/Descrição','Situação',
+  'Pendência','UnidadeEncaminhar','VistoSSN','CienciaChefia','CienciaInteressado',
+  'Encaminhado','DataEncaminhamento','LinkDocumento','UnidadeOrigem','HistoricoJSON'
+];
+
+const HEADERS_HIST = ['Data','Nº Processo','Unidade origem','Unidade destino','Responsável'];
+
+/* ============================================================
+   2. HELPERS
+   ============================================================ */
+function _getSS(){
+  // 1) ID informado diretamente no código.
+  if(PLANILHA_ID && String(PLANILHA_ID).trim() !== ''){
+    try {
+      return SpreadsheetApp.openById(String(PLANILHA_ID).trim());
+    } catch(e) {
+      throw new Error('Não foi possível abrir a planilha base pelo ID informado. Verifique se sua conta tem acesso à planilha. Detalhe: ' + e.message);
+    }
+  }
+
+  // 2) Script vinculado à própria planilha.
+  try {
+    const ativa = SpreadsheetApp.getActiveSpreadsheet();
+    if(ativa) return ativa;
+  } catch(e) {}
+
+  // 3) ID salvo nas propriedades do projeto.
+  try {
+    const idSalvo = PropertiesService.getScriptProperties().getProperty('PLANILHA_ID');
+    if(idSalvo){
+      return SpreadsheetApp.openById(idSalvo);
+    }
+  } catch(e) {}
+
+  throw new Error(
+    'Planilha não configurada.\n\n' +
+    'Se este projeto for vinculado à planilha, abra-o por Extensões → Apps Script.\n' +
+    'Se for um projeto independente/Web App, informe o ID da planilha em PLANILHA_ID.'
+  );
+}
+
+function _getAbaPrincipal(ss){
+  ss = ss || _getSS();
+  let aba = ss.getSheetByName(ABA_PRINCIPAL);
+  // Se a planilha base não tiver uma aba chamada Página1, usa a primeira aba existente.
+  // Isso evita criar uma nova Página1 e deixar os dados reais isolados.
+  if(!aba){
+    const abas = ss.getSheets();
+    if(abas.length) aba = abas[0];
+  }
+  if(!aba) throw new Error('Nenhuma aba disponível na planilha base.');
+  return aba;
+}
+
+function _hojeISO(){
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+function _safeParse(s, def){ try { return JSON.parse(s); } catch(e) { return def; } }
+function _diasAtras(iso){
+  if(!iso) return 0;
+  const d = new Date(iso);
+  if(isNaN(d)) return 0;
+  return Math.floor((new Date() - d) / 86400000);
+}
+function _bool(v){
+  return v === true || v === 'TRUE' || v === 'true' || v === 1 || v === '1';
+}
+function _log(msg){ try { Logger.log(msg); } catch(e) {} }
+
+/* ============================================================
+   3. LIMPEZA DE MERGES (executar sob demanda se necessário)
+   ============================================================ */
+/**
+ * Remove todos os merges da Página1.
+ * Rode manualmente se quiser limpar a planilha antes do setup.
+ * ATENÇÃO: o conteúdo das células mescladas só permanece no canto
+ * superior esquerdo. Não apaga dados.
+ */
+function desfazerMerges(){
+  try {
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    if(!aba){
+      _log('⚠️ Página1 não encontrada');
+      return;
+    }
+    const merges = aba.getMergedRanges();
+    _log('Encontrados ' + merges.length + ' intervalo(s) mesclado(s)');
+    merges.forEach((r, i) => {
+      _log('  ' + (i+1) + '. ' + r.getA1Notation());
+      r.breakApart();
+    });
+    _log('✅ Merges removidos da ' + ABA_PRINCIPAL);
+    try {
+      SpreadsheetApp.getUi().alert('Merges removidos: ' + merges.length);
+    } catch(e) {}
+  } catch(e) {
+    _log('❌ desfazerMerges: ' + e.message);
+  }
+}
+
+/* ============================================================
+   4. DIAGNÓSTICO
+   ============================================================ */
+function diagnostico(){
+  const r = [];
+  r.push('═══════════════════════════════════════');
+  r.push('  DIAGNÓSTICO — DASHBOARD SEI');
+  r.push('═══════════════════════════════════════');
+  r.push('Data: ' + new Date().toLocaleString('pt-BR'));
+  r.push('');
+
+  r.push('── CONFIGURAÇÃO ──');
+  r.push('PLANILHA_ID: ' + (PLANILHA_ID || '(vazio — usando planilha ativa)'));
+  r.push('ABA_PRINCIPAL: ' + ABA_PRINCIPAL);
+  r.push('UNIDADE_PRINCIPAL: ' + UNIDADE_PRINCIPAL);
+  r.push('EMAIL_CHEFIA: ' + (EMAIL_CHEFIA || '(não configurado)'));
+  r.push('');
+
+  r.push('── PLANILHA ──');
+  let ss = null;
+  try {
+    ss = _getSS();
+    r.push('✅ Planilha: "' + ss.getName() + '"');
+    r.push('   ID: ' + ss.getId());
+    r.push('   URL: ' + ss.getUrl());
+  } catch(e) {
+    r.push('❌ ERRO: ' + e.message);
+    return _finalizarDiagnostico(r);
+  }
+  r.push('');
+
+  r.push('── ABAS ──');
+  try {
+    const abas = ss.getSheets().map(s => s.getName());
+    r.push('Abas: ' + abas.join(', '));
+
+    const p1 = _getAbaPrincipal(ss);
+    if(p1){
+      r.push('✅ "' + ABA_PRINCIPAL + '" — ' + p1.getLastRow() + ' linhas, ' + p1.getLastColumn() + ' colunas');
+      const merges = p1.getMergedRanges();
+      r.push('   Células mescladas: ' + merges.length);
+      if(merges.length){
+        merges.slice(0, 5).forEach(m => r.push('   • ' + m.getA1Notation()));
+        if(merges.length > 5) r.push('   • … mais ' + (merges.length - 5));
+        r.push('   ⚠️ Serão removidas automaticamente no setup (linha 1)');
+      }
+    } else {
+      r.push('⚠️ "' + ABA_PRINCIPAL + '" NÃO existe');
+    }
+
+    const h = ss.getSheetByName(ABA_HIST_ENC);
+    r.push(h ? '✅ "' + ABA_HIST_ENC + '" encontrada' : '⚠️ "' + ABA_HIST_ENC + '" NÃO existe');
+  } catch(e) {
+    r.push('⚠️ ' + e.message);
+  }
+  r.push('');
+
+  r.push('── USUÁRIO ──');
+  try {
+    const email = Session.getActiveUser().getEmail();
+    r.push('E-mail: ' + (email || '(vazio)'));
+    r.push('Fuso: ' + Session.getScriptTimeZone());
+  } catch(e) { r.push('⚠️ ' + e.message); }
+  r.push('');
+
+  r.push('── TRIGGERS ──');
+  try {
+    const trigs = ScriptApp.getProjectTriggers();
+    r.push('Total: ' + trigs.length);
+    trigs.forEach(t => r.push('  • ' + t.getHandlerFunction() + ' — ' + t.getEventType()));
+  } catch(e) { r.push('⚠️ ' + e.message); }
+  r.push('');
+
+  r.push('── GMAIL ──');
+  try {
+    const aliases = GmailApp.getAliases();
+    r.push('✅ Gmail OK — ' + aliases.length + ' alias(es)');
+  } catch(e) { r.push('⚠️ ' + e.message); }
+  r.push('');
+
+  r.push('── ESCRITA ──');
+  try {
+    const temp = ss.insertSheet('__teste__');
+    ss.deleteSheet(temp);
+    r.push('✅ Escrita OK');
+  } catch(e) { r.push('❌ ' + e.message); }
+
+  return _finalizarDiagnostico(r);
+}
+
+function _finalizarDiagnostico(linhas){
+  linhas.push('');
+  linhas.push('═══════════════════════════════════════');
+  const texto = linhas.join('\n');
+  _log(texto);
+  try {
+    SpreadsheetApp.getUi().alert('Diagnóstico', texto, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch(e) {}
+  return texto;
+}
+
+/* ============================================================
+   5. SETUP
+   ============================================================ */
+function setupInicial(){
+  try {
+    _log('▶️ Iniciando setup…');
+    const ss = _getSS();
+    _log('✅ Planilha: ' + ss.getName());
+
+    _ensureSheets(ss);
+    _log('✅ Abas verificadas/criadas');
+
+    // Os gatilhos NÃO são instalados automaticamente no primeiro setup.
+    // Isso evita que uma falha de autorização de gatilhos interrompa a configuração.
+    _log('ℹ️ Gatilhos automáticos não instalados neste primeiro setup.');
+
+    _log('🎉 Setup completo.');
+    try {
+      SpreadsheetApp.getUi().alert('Setup', 'Configuração concluída com sucesso!', SpreadsheetApp.getUi().ButtonSet.OK);
+    } catch(e) {}
+    return 'OK';
+  } catch(e) {
+    _log('❌ ERRO: ' + e.message);
+    _log(e.stack || '');
+    try {
+      SpreadsheetApp.getUi().alert('Erro', e.message, SpreadsheetApp.getUi().ButtonSet.OK);
+    } catch(e2) {}
+    throw e;
+  }
+}
+
+/* ============================================================
+   _ensureSheets — CORRIGIDO para planilhas com merges
+   ============================================================ */
+function _ensureSheets(ss){
+  ss = ss || _getSS();
+
+  /* ---------- Página1 ---------- */
+  let aba = _getAbaPrincipal(ss);
+  if(!aba){
+    aba = ss.insertSheet(ABA_PRINCIPAL);
+    _log('   Criada aba ' + ABA_PRINCIPAL);
+  }
+
+  // 1. Remover merges apenas da linha 1 (título mesclado costuma travar congelamento)
+  try {
+    const merges = aba.getMergedRanges();
+    let removidos = 0;
+    merges.forEach(m => {
+      const r1 = m.getRow();
+      const r2 = m.getLastRow();
+      // Só remove se o merge estiver TOTALMENTE contido na linha 1
+      if(r1 === 1 && r2 === 1){
+        m.breakApart();
+        removidos++;
+      }
+    });
+    if(removidos > 0){
+      _log('   Removidos ' + removidos + ' merge(s) da linha 1');
+    }
+  } catch(e) {
+    _log('   ⚠️ Não foi possível inspecionar merges: ' + e.message);
+  }
+
+  // 2. Verificar / aplicar cabeçalhos
+  const larg = Math.max(aba.getLastColumn() || 0, NUM_COLS);
+  const primeiraLinha = aba.getRange(1, 1, 1, larg).getValues()[0];
+  let precisaEscrever = false;
+  for(let i = 0; i < NUM_COLS; i++){
+    if(String(primeiraLinha[i] || '').trim() !== HEADERS[i]){ precisaEscrever = true; break; }
+  }
+
+  if(precisaEscrever){
+    // Se já existem dados (linha 2+), preserva. Sobrescreve só a linha 1.
+    aba.getRange(1, 1, 1, NUM_COLS).setValues([HEADERS]);
+    aba.getRange(1, 1, 1, NUM_COLS)
+      .setFontWeight('bold')
+      .setBackground('#f4efe4')
+      .setFontColor('#1f4229')
+      .setVerticalAlignment('middle');
+    _log('   Cabeçalhos gravados em ' + ABA_PRINCIPAL);
+  }
+
+  // 3. Congelar linha 1 — tolerante a erros
+  try {
+    aba.setFrozenRows(1);
+    _log('   Linha 1 congelada');
+  } catch(e) {
+    _log('   ⚠️ Não foi possível congelar linha 1: ' + e.message);
+    _log('   (não impede o funcionamento — a dashboard continua normal)');
+  }
+
+  /* ---------- HistóricoEncaminhamentos ---------- */
+  let hist = ss.getSheetByName(ABA_HIST_ENC);
+  if(!hist){
+    hist = ss.insertSheet(ABA_HIST_ENC);
+    hist.appendRow(HEADERS_HIST);
+    hist.getRange(1, 1, 1, HEADERS_HIST.length).setFontWeight('bold').setBackground('#f4efe4');
+    try { hist.setFrozenRows(1); } catch(e) {}
+    _log('   Criada aba ' + ABA_HIST_ENC);
+  } else {
+    // Se já existe, garantir cabeçalhos mínimos
+    const c = hist.getRange(1, 1, 1, HEADERS_HIST.length).getValues()[0];
+    let ok = true;
+    for(let i = 0; i < HEADERS_HIST.length; i++){
+      if(String(c[i] || '').trim() !== HEADERS_HIST[i]){ ok = false; break; }
+    }
+    if(!ok && hist.getLastRow() === 0){
+      hist.appendRow(HEADERS_HIST);
+    }
+  }
+
+  /* ---------- Config ---------- */
+  let cfg = ss.getSheetByName(ABA_CONFIG);
+  if(!cfg){
+    cfg = ss.insertSheet(ABA_CONFIG);
+    cfg.getRange(1, 1, 4, 2).setValues([
+      ['Chave', 'Valor'],
+      ['Unidade Principal', UNIDADE_PRINCIPAL],
+      ['E-mail da Chefia', EMAIL_CHEFIA],
+      ['URL do SEI', 'https://sei.uff.br']
+    ]);
+    cfg.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#f4efe4');
+    _log('   Criada aba ' + ABA_CONFIG);
+  }
+}
+
+function _instalarTriggers(){
+  ScriptApp.getProjectTriggers().forEach(t => {
+    const fn = t.getHandlerFunction();
+    if(fn === 'criarRascunhoResumoSemanal' || fn === 'backupDiario'){
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('criarRascunhoResumoSemanal').timeBased()
+    .onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).create();
+  ScriptApp.newTrigger('backupDiario').timeBased()
+    .everyDays(1).atHour(3).create();
+}
+
+/* ============================================================
+   6. LEITURA
+   ============================================================ */
+function listarProcessos(){
+  try {
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    if(!aba || aba.getLastRow() < 2) return [];
+
+    const dados = aba.getRange(2, 1, aba.getLastRow() - 1, NUM_COLS).getValues();
+    const tz = Session.getScriptTimeZone();
+
+    return dados.map((l, i) => ({
+      linha: i + 2,
+      numero: String(l[COL.numero] || '').trim(),
+      assunto: String(l[COL.tipo] || '').trim(),
+      interessado: String(l[COL.interessados] || '').trim(),
+      dataEntrada: l[COL.data] ? Utilities.formatDate(new Date(l[COL.data]), tz, 'yyyy-MM-dd') : '',
+      unidade: String(l[COL.unidade] || '').trim(),
+      usuario: String(l[COL.usuario] || '').trim(),
+      descricao: String(l[COL.descricao] || '').trim(),
+      situacao: String(l[COL.situacao] || 'Em andamento').trim(),
+      pendencia: String(l[COL.pendencia] || '').trim(),
+      unidadeEncaminhar: String(l[COL.unidadeEnc] || '').trim(),
+      vistoSSN: _bool(l[COL.vistoSSN]),
+      cienciaChefia: _bool(l[COL.cienciaChefia]),
+      cienciaInteressado: _bool(l[COL.cienciaInteressado]),
+      encaminhado: _bool(l[COL.encaminhado]),
+      dataEncaminhamento: l[COL.dataEncaminhamento]
+        ? Utilities.formatDate(new Date(l[COL.dataEncaminhamento]), tz, 'yyyy-MM-dd') : '',
+      linkDocumento: String(l[COL.linkDocumento] || '').trim(),
+      unidadeOrigem: String(l[COL.unidadeOrigem] || '').trim() || UNIDADE_PRINCIPAL,
+      historico: _safeParse(l[COL.historicoJSON], [])
+    })).filter(p => p.numero);
+  } catch(e) {
+    _log('❌ listarProcessos: ' + e.message);
+    throw new Error('Falha ao ler processos: ' + e.message);
+  }
+}
+
+/* ============================================================
+   7. UPSERT EM LOTE
+   ============================================================ */
+function salvarProcessosEmLote(lista){
+  try {
+    if(!Array.isArray(lista)) return { erro: 'Lista inválida' };
+    const ss = _getSS();
+    _ensureSheets(ss);
+    const aba = _getAbaPrincipal(ss);
+    const existentes = listarProcessos();
+    const mapa = {};
+    existentes.forEach(p => mapa[p.numero] = p);
+
+    let inseridos = 0, atualizados = 0, reativados = 0;
+    const hoje = _hojeISO();
+
+    lista.forEach(item => {
+      const num = String(item.numero || '').trim();
+      if(!num) return;
+
+      const hist = Array.isArray(item.historico) ? item.historico : [];
+      const linhaDados = [
+        num, item.assunto || '', item.interessado || '',
+        item.dataEntrada || hoje, item.unidade || '', item.usuario || '',
+        item.descricao || '', item.situacao || 'Em andamento',
+        item.pendencia || '', item.unidadeEncaminhar || '',
+        _bool(item.vistoSSN), _bool(item.cienciaChefia), _bool(item.cienciaInteressado),
+        _bool(item.encaminhado), item.dataEncaminhamento || '',
+        item.linkDocumento || '', item.unidadeOrigem || UNIDADE_PRINCIPAL,
+        JSON.stringify(hist)
+      ];
+
+      if(mapa[num]){
+        const antigo = mapa[num];
+        const histAtual = antigo.historico || [];
+        const novos = hist.filter(n => !histAtual.some(h => h.data === n.data && h.desc === n.desc));
+        if(novos.length){
+          histAtual.push(...novos);
+          histAtual.push({ data: hoje, desc: 'Atualizado via importação em bloco', autor: 'Importação' });
+        }
+        linhaDados[COL.historicoJSON] = JSON.stringify(histAtual);
+        if(antigo.encaminhado && novos.length){
+          linhaDados[COL.encaminhado] = false;
+          linhaDados[COL.dataEncaminhamento] = '';
+          reativados++;
+        }
+        aba.getRange(antigo.linha, 1, 1, NUM_COLS).setValues([linhaDados]);
+        atualizados++;
+      } else {
+        hist.push({ data: hoje, desc: 'Processo importado', autor: 'Importação' });
+        linhaDados[COL.historicoJSON] = JSON.stringify(hist);
+        aba.appendRow(linhaDados);
+        inseridos++;
+      }
+    });
+
+    SpreadsheetApp.flush();
+    return { inseridos, atualizados, reativados };
+  } catch(e) {
+    _log('❌ salvarProcessosEmLote: ' + e.message);
+    return { erro: e.message };
+  }
+}
+
+/* ============================================================
+   8. ANDAMENTO COM DETECÇÃO DE RETORNO
+   ============================================================ */
+function registrarAndamento(numero, movimentos){
+  try {
+    if(!numero || !Array.isArray(movimentos)) return { ok: false };
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    const dados = aba.getDataRange().getValues();
+
+    for(let i = 1; i < dados.length; i++){
+      if(String(dados[i][COL.numero]).trim() === numero){
+        let hist = _safeParse(dados[i][COL.historicoJSON], []);
+        if(!Array.isArray(hist)) hist = [];
+
+        // Aceita tanto movimentos normalizados ({data, desc, autor})
+        // quanto linhas de movimento ({dataHora, unidade, usuario, descricao}).
+        const normalizados = movimentos.map(m => {
+          if(m && m.dataHora){
+            const partes = String(m.dataHora).split(' ');
+            return {
+              data: partes[0] ? partes[0].split('/').reverse().join('-') : _hojeISO(),
+              desc: (m.descricao || '—') + (m.unidade ? ' (' + m.unidade + ')' : ''),
+              autor: m.usuario || 'SEI'
+            };
+          }
+          return {
+            data: m && m.data || _hojeISO(),
+            desc: m && m.desc || 'Movimento',
+            autor: m && m.autor || 'SEI'
+          };
+        });
+
+        const novos = normalizados.filter(m => !hist.some(h => h.data === m.data && h.desc === m.desc));
+        hist.push(...novos);
+
+        const ultimo = movimentos[movimentos.length - 1] || {};
+        const unidadeEnc = String(dados[i][COL.unidadeEnc] || '').trim();
+        const estavaEncaminhado = _bool(dados[i][COL.encaminhado]);
+
+        const ultimoNormalizado = normalizados[normalizados.length - 1] || {};
+        const linhaRef = i + 1;
+        aba.getRange(linhaRef, COL.data + 1).setValue(
+          ultimo.dataHora ? String(ultimo.dataHora).split(' ')[0].split('/').reverse().join('-') :
+          (ultimo.data || _hojeISO())
+        );
+        if(ultimo.unidade) aba.getRange(linhaRef, COL.unidade + 1).setValue(ultimo.unidade);
+        if(ultimo.usuario) aba.getRange(linhaRef, COL.usuario + 1).setValue(ultimo.usuario);
+        else if(ultimo.autor) aba.getRange(linhaRef, COL.usuario + 1).setValue(ultimo.autor);
+        if(ultimo.descricao) aba.getRange(linhaRef, COL.descricao + 1).setValue(ultimo.descricao);
+        else if(ultimo.desc) aba.getRange(linhaRef, COL.descricao + 1).setValue(ultimo.desc);
+        aba.getRange(linhaRef, COL.historicoJSON + 1).setValue(JSON.stringify(hist));
+
+        let retornou = false;
+        if(estavaEncaminhado && ultimo.unidade){
+          const uMov = ultimo.unidade.toUpperCase().trim();
+          const uDest = unidadeEnc.toUpperCase().trim();
+          const uPrinc = UNIDADE_PRINCIPAL.toUpperCase().trim();
+          if(uMov && (uMov !== uDest || uMov === uPrinc)) retornou = true;
+        }
+        if(retornou){
+          aba.getRange(linhaRef, COL.encaminhado + 1).setValue(false);
+          aba.getRange(linhaRef, COL.dataEncaminhamento + 1).setValue('');
+          aba.getRange(linhaRef, COL.situacao + 1).setValue('Em andamento');
+          aba.getRange(linhaRef, COL.pendencia + 1).setValue('');
+        }
+        SpreadsheetApp.flush();
+        return { ok: true, retornou };
+      }
+    }
+    return { ok: false, motivo: 'Processo não encontrado' };
+  } catch(e) {
+    _log('❌ registrarAndamento: ' + e.message);
+    return { ok: false, erro: e.message };
+  }
+}
+
+/* ============================================================
+   9. ENCAMINHAR / REATIVAR
+   ============================================================ */
+function marcarEncaminhado(numero, unidadeDestino, unidadeOrigem){
+  try {
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    const dados = aba.getDataRange().getValues();
+    const resp = Session.getActiveUser().getEmail() || 'Sistema';
+
+    for(let i = 1; i < dados.length; i++){
+      if(String(dados[i][COL.numero]).trim() === numero){
+        const linhaRef = i + 1;
+        const origem = unidadeOrigem || String(dados[i][COL.unidadeOrigem] || UNIDADE_PRINCIPAL);
+
+        aba.getRange(linhaRef, COL.unidadeEnc + 1).setValue(unidadeDestino || '');
+        aba.getRange(linhaRef, COL.encaminhado + 1).setValue(true);
+        aba.getRange(linhaRef, COL.dataEncaminhamento + 1).setValue(_hojeISO());
+        aba.getRange(linhaRef, COL.situacao + 1).setValue('Concluído');
+
+        let hist = _safeParse(dados[i][COL.historicoJSON], []);
+        hist.push({
+          data: _hojeISO(),
+          desc: 'Encaminhado para ' + (unidadeDestino || '(sem destino)'),
+          autor: resp
+        });
+        aba.getRange(linhaRef, COL.historicoJSON + 1).setValue(JSON.stringify(hist));
+
+        const h = ss.getSheetByName(ABA_HIST_ENC);
+        if(h) h.appendRow([_hojeISO(), numero, origem, unidadeDestino || '', resp]);
+
+        SpreadsheetApp.flush();
+        return true;
+      }
+    }
+    return false;
+  } catch(e) {
+    _log('❌ marcarEncaminhado: ' + e.message);
+    return false;
+  }
+}
+
+function reativarProcesso(numero, motivo){
+  try {
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    const dados = aba.getDataRange().getValues();
+    const resp = Session.getActiveUser().getEmail() || 'Sistema';
+
+    for(let i = 1; i < dados.length; i++){
+      if(String(dados[i][COL.numero]).trim() === numero){
+        const linhaRef = i + 1;
+        aba.getRange(linhaRef, COL.encaminhado + 1).setValue(false);
+        aba.getRange(linhaRef, COL.dataEncaminhamento + 1).setValue('');
+        aba.getRange(linhaRef, COL.situacao + 1).setValue('Em andamento');
+
+        let hist = _safeParse(dados[i][COL.historicoJSON], []);
+        hist.push({
+          data: _hojeISO(),
+          desc: 'Reativado: ' + (motivo || 'retorno à unidade'),
+          autor: resp
+        });
+        aba.getRange(linhaRef, COL.historicoJSON + 1).setValue(JSON.stringify(hist));
+
+        SpreadsheetApp.flush();
+        return true;
+      }
+    }
+    return false;
+  } catch(e) {
+    _log('❌ reativarProcesso: ' + e.message);
+    return false;
+  }
+}
+
+/* ============================================================
+   10. ATUALIZAÇÃO PONTUAL
+   ============================================================ */
+function atualizarCampo(numero, campo, valor){
+  try {
+    const ss = _getSS();
+    const aba = _getAbaPrincipal(ss);
+    const dados = aba.getDataRange().getValues();
+    const mapaCol = {
+      pendencia: COL.pendencia,
+      situacao: COL.situacao,
+      vistoSSN: COL.vistoSSN,
+      cienciaChefia: COL.cienciaChefia,
+      cienciaInteressado: COL.cienciaInteressado,
+      unidadeEncaminhar: COL.unidadeEnc,
+      linkDocumento: COL.linkDocumento,
+      observacoes: COL.descricao
+    };
+    if(!(campo in mapaCol)) return false;
+    const resp = Session.getActiveUser().getEmail() || 'Sistema';
+
+    for(let i = 1; i < dados.length; i++){
+      if(String(dados[i][COL.numero]).trim() === numero){
+        const linhaRef = i + 1;
+        aba.getRange(linhaRef, mapaCol[campo] + 1).setValue(valor);
+
+        let hist = _safeParse(dados[i][COL.historicoJSON], []);
+        hist.push({
+          data: _hojeISO(),
+          desc: campo + ' alterado para "' + valor + '"',
+          autor: resp
+        });
+        aba.getRange(linhaRef, COL.historicoJSON + 1).setValue(JSON.stringify(hist));
+
+        SpreadsheetApp.flush();
+        return true;
+      }
+    }
+    return false;
+  } catch(e) {
+    _log('❌ atualizarCampo: ' + e.message);
+    return false;
+  }
+}
+
+function atualizarCamposEmLote(numeros, campo, valor){
+  let ok = 0;
+  (numeros || []).forEach(n => { if(atualizarCampo(n, campo, valor)) ok++; });
+  return { atualizados: ok };
+}
+
+/* ============================================================
+   11. UNIDADES / CONFIG
+   ============================================================ */
+function getUnidades(){
+  try {
+    const procs = listarProcessos();
+    const set = new Set(UNIDADES_UFF);
+    procs.forEach(p => {
+      if(p.unidadeOrigem) set.add(p.unidadeOrigem);
+      if(p.unidadeEncaminhar) set.add(p.unidadeEncaminhar);
+      if(p.unidade) set.add(p.unidade);
+    });
+    return [...set].sort();
+  } catch(e) {
+    return UNIDADES_UFF;
+  }
+}
+
+function getConfig(){
+  try {
+    return {
+      unidadePrincipal: UNIDADE_PRINCIPAL,
+      email: Session.getActiveUser().getEmail() || '',
+      emailChefia: EMAIL_CHEFIA,
+      hoje: _hojeISO(),
+      unidades: getUnidades()
+    };
+  } catch(e) {
+    return {
+      unidadePrincipal: UNIDADE_PRINCIPAL,
+      email: '', emailChefia: EMAIL_CHEFIA,
+      hoje: _hojeISO(), unidades: UNIDADES_UFF
+    };
+  }
+}
+
+/* ============================================================
+   12. MOVIMENTAÇÕES POR SEMANA
+   ============================================================ */
+function getMovimentacoesPorSemana(){
+  try {
+    const procs = listarProcessos();
+    const hoje = new Date();
+    const semanas = [];
+    for(let i = 7; i >= 0; i--){
+      const ini = new Date(hoje); ini.setDate(hoje.getDate() - i * 7 - 6); ini.setHours(0, 0, 0, 0);
+      const fim = new Date(hoje); fim.setDate(hoje.getDate() - i * 7); fim.setHours(23, 59, 59, 999);
+      semanas.push({
+        ini: ini.getTime(), fim: fim.getTime(),
+        label: String(ini.getDate()).padStart(2, '0') + '/' + String(ini.getMonth() + 1).padStart(2, '0'),
+        entradas: 0, saidas: 0
+      });
+    }
+    procs.forEach(p => {
+      if(p.dataEntrada){
+        const t = new Date(p.dataEntrada).getTime();
+        const s = semanas.find(s => t >= s.ini && t <= s.fim);
+        if(s) s.entradas++;
+      }
+      if(p.dataEncaminhamento){
+        const t = new Date(p.dataEncaminhamento).getTime();
+        const s = semanas.find(s => t >= s.ini && t <= s.fim);
+        if(s) s.saidas++;
+      }
+    });
+    return semanas;
+  } catch(e) {
+    _log('❌ getMovimentacoesPorSemana: ' + e.message);
+    return [];
+  }
+}
+
+/* ============================================================
+   13. RASCUNHO SEMANAL
+   ============================================================ */
+function criarRascunhoResumoSemanal(){
+  try {
+    const todos = listarProcessos();
+    const procs = todos.filter(p => !p.encaminhado);
+    const parados = procs.filter(p => p.dataEntrada && _diasAtras(p.dataEntrada) > 30);
+    const porPend = {};
+    procs.forEach(p => {
+      const k = p.pendencia || '(sem pendência)';
+      porPend[k] = (porPend[k] || 0) + 1;
+    });
+
+    const L = [];
+    L.push('📋 RESUMO SEMANAL — Acompanhamento SEI');
+    L.push('Data: ' + new Date().toLocaleDateString('pt-BR'));
+    L.push('');
+    L.push('── PENDÊNCIAS ──');
+    Object.keys(porPend).sort().forEach(k => L.push('• ' + k + ': ' + porPend[k]));
+    L.push('');
+    L.push('── PARADOS 30+ DIAS (' + parados.length + ') ──');
+    parados.forEach(p => L.push('• ' + p.numero + ' — ' + p.assunto + ' (' + p.interessado + ')'));
+    L.push('');
+    L.push('── INDICADORES ──');
+    L.push('Ativos: ' + procs.length + ' | Encaminhados: ' + (todos.length - procs.length) + ' | Total: ' + todos.length);
+    L.push('');
+    L.push('—');
+    L.push('Rascunho gerado automaticamente pela Dashboard SEI.');
+    L.push('Revise e envie manualmente quando estiver pronto.');
+
+    const destino = EMAIL_CHEFIA || Session.getActiveUser().getEmail();
+    if(!destino){
+      _log('⚠️ Sem destinatário. Defina EMAIL_CHEFIA no topo do código.');
+      return { ok: false, motivo: 'EMAIL_CHEFIA não configurado' };
+    }
+
+    const draft = GmailApp.createDraft(destino, 'Resumo Semanal — Acompanhamento SEI', L.join('\n'));
+    _log('✅ Rascunho criado para ' + destino + ' (id: ' + draft.getId() + ')');
+    return { ok: true, id: draft.getId(), destinatario: destino };
+  } catch(e) {
+    _log('❌ criarRascunhoResumoSemanal: ' + e.message);
+    return { ok: false, erro: e.message };
+  }
+}
+
+/* ============================================================
+   14. BACKUP DIÁRIO
+   ============================================================ */
+function backupDiario(){
+  try {
+    const ss = _getSS();
+    const origem = _getAbaPrincipal(ss);
+    if(!origem){ _log('⚠️ Página1 não encontrada'); return { ok: false }; }
+
+    const nome = PREFIXO_BACKUP + _hojeISO();
+    const existente = ss.getSheetByName(nome);
+    if(existente) ss.deleteSheet(existente);
+
+    origem.copyTo(ss).setName(nome);
+    _log('✅ Backup criado: ' + nome);
+
+    const backups = ss.getSheets()
+      .filter(s => s.getName().startsWith(PREFIXO_BACKUP))
+      .map(s => ({ aba: s, nome: s.getName() }))
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+    while(backups.length > MAX_BACKUPS){
+      const rem = backups.shift();
+      ss.deleteSheet(rem.aba);
+      _log('   Removido: ' + rem.nome);
+    }
+    return { ok: true, nome };
+  } catch(e) {
+    _log('❌ backupDiario: ' + e.message);
+    return { ok: false, erro: e.message };
+  }
+}
+
+/* ============================================================
+   15. MENU + WEB APP
+   ============================================================ */
+function onOpen(){
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu('Dashboard SEI')
+      .addItem('Configurar / verificar sistema', 'setupInicial')
+      .addItem('Executar diagnóstico', 'diagnostico')
+      .addItem('Testar leitura', 'teste_leitura')
+      .addItem('Testar escrita', 'teste_escrita')
+      .addSeparator()
+      .addItem('Desfazer merges da Página1', 'desfazerMerges')
+      .addToUi();
+  } catch(e) {
+    _log('onOpen: ' + e.message);
+  }
+}
+
+function doGet(e){
+  try {
+    return HtmlService.createHtmlOutputFromFile('Index')
+      .setTitle('Acompanhamento SEI — SSN')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } catch(e) {
+    return HtmlService.createHtmlOutput(
+      '<h2>Dashboard SEI — erro de inicialização</h2>' +
+      '<p>O arquivo <b>Index.html</b> precisa existir no projeto Apps Script.</p>' +
+      '<pre>' + String(e.message).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</pre>'
+    );
+  }
+}
+
+/* ============================================================
+   16. TESTES RÁPIDOS
+   ============================================================ */
+function teste_leitura(){
+  const procs = listarProcessos();
+  _log('📊 Total: ' + procs.length);
+  procs.slice(0, 3).forEach(p => _log('  • ' + p.numero + ' — ' + p.assunto));
+  return procs.length;
+}
+
+function teste_escrita(){
+  const r = salvarProcessosEmLote([{
+    numero: '23069.999999/9999-99',
+    assunto: 'TESTE — pode apagar',
+    interessado: 'Teste Automático',
+    dataEntrada: _hojeISO(),
+    situacao: 'Em andamento',
+    pendencia: 'Processo Comum em andamento',
+    unidadeOrigem: UNIDADE_PRINCIPAL,
+    historico: [{ data: _hojeISO(), desc: 'Registro de teste', autor: 'Setup' }]
+  }]);
+  _log('✅ Teste: ' + JSON.stringify(r));
+  return r;
+}
+
+function teste_gmail(){
+  const r = criarRascunhoResumoSemanal();
+  _log('📧 ' + JSON.stringify(r));
+  return r;
+}
+
+function teste_backup(){
+  const r = backupDiario();
+  _log('💾 ' + JSON.stringify(r));
+  return r;
+}

@@ -1,0 +1,272 @@
+/**
+ * CONTROLE DE EMENTAS — SSN/UFF
+ * Backend Apps Script vinculado à planilha.
+ * A planilha é a única fonte de dados.
+ *
+ * Observação: a coluna SIAPE é o identificador único usado nas operações
+ * de leitura/gravação (compõe a chave da linha). O mascaramento do SIAPE
+ * é feito apenas na camada de exibição (frontend).
+ */
+
+const SHEET_NAME = 'Controle de Ementas';
+const DOCENTES_SHEET = 'Docentes';
+const DISCIPLINAS_SHEET = 'Disciplinas';
+
+const HEADERS = [
+  'Semestre', 'Cod Turma', 'Nome Docente', 'SIAPE', 'Cod Disciplina',
+  'Nome Disciplina', 'Enviou Ementa', 'Dentro do Modelo', 'Observações'
+];
+
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Controle de Ementas — SSN/UFF')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** Obtém ou cria a aba principal. */
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() < 1) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/** Chave única para localizar uma linha. */
+function keyOf_(semestre, turma, siape, coddisc) {
+  return [semestre, turma, siape, coddisc].join('|');
+}
+
+/** Normaliza o valor do semestre, revertendo datas para "AAAA.N". */
+function normalizeSemestre_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    return v.getFullYear() + '.' + (v.getMonth() + 1);
+  }
+  return String(v || '');
+}
+
+/** Força a coluna Semestre a permanecer como texto e corrige datas. */
+function repairSemesterColumn_(sheet) {
+  const BUFFER = 998;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    sheet.getRange(2, 1, BUFFER, 1).setNumberFormat('@');
+    return;
+  }
+  const range = sheet.getRange(2, 1, lastRow - 1, 1);
+  const values = range.getValues();
+  let needsFix = false;
+  const fixed = values.map(row => {
+    const v = row[0];
+    if (Object.prototype.toString.call(v) === '[object Date]') {
+      needsFix = true;
+      return [v.getFullYear() + '.' + (v.getMonth() + 1)];
+    }
+    return [v];
+  });
+  sheet.getRange(2, 1, (lastRow - 1) + BUFFER, 1).setNumberFormat('@');
+  if (needsFix) {
+    range.setValues(fixed);
+  }
+}
+
+/** Lê todas as linhas da planilha. */
+function readAll_() {
+  const sheet = getSheet_();
+  repairSemesterColumn_(sheet);
+  const values = sheet.getDataRange().getValues();
+  const rows = [];
+  for (let i = 1; i < values.length; i++) {
+    const r = values[i];
+    if (!r[0] && !r[1] && !r[4]) continue;
+    rows.push({
+      semestre: normalizeSemestre_(r[0]),
+      turma: String(r[1] || ''),
+      docente: String(r[2] || ''),
+      siape: String(r[3] || ''),
+      coddisc: String(r[4] || ''),
+      nomedisc: String(r[5] || ''),
+      enviou: r[6] || null,
+      modelo: r[7] || null,
+      obs: r[8] || ''
+    });
+  }
+  return rows;
+}
+
+/** Lê a aba "Docentes" e complementa com os docentes já presentes na planilha. */
+function getDocentesList_(rows) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(DOCENTES_SHEET);
+  const map = {};
+  if (sheet && sheet.getLastRow() > 1) {
+    const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+    data.forEach(r => {
+      const nome = String(r[0] || '').trim();
+      const siape = String(r[1] || '').trim();
+      if (nome && siape) map[siape] = nome;
+    });
+  }
+  rows.forEach(r => {
+    if (r.docente && r.siape && !map[r.siape]) map[r.siape] = r.docente;
+  });
+  return Object.keys(map)
+    .map(siape => ({ docente: map[siape], siape: siape }))
+    .sort((a, b) => a.docente.localeCompare(b.docente, 'pt-BR'));
+}
+
+/** Lê a aba "Disciplinas" e complementa com as disciplinas já usadas. */
+function getDisciplinasList_(rows) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(DISCIPLINAS_SHEET);
+  const map = {};
+  if (sheet && sheet.getLastRow() > 1) {
+    const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+    data.forEach(r => {
+      const cod = String(r[0] || '').trim();
+      const nome = String(r[1] || '').trim();
+      if (cod && nome) map[cod] = nome;
+    });
+  }
+  rows.forEach(r => {
+    if (r.coddisc && r.nomedisc && !map[r.coddisc]) map[r.coddisc] = r.nomedisc;
+  });
+  return Object.keys(map).sort().map(cod => ({ coddisc: cod, nomedisc: map[cod] }));
+}
+
+/** Códigos de turma já usados. */
+function getTurmasList_(rows) {
+  const set = {};
+  rows.forEach(r => { if (r.turma) set[r.turma] = true; });
+  return Object.keys(set).sort();
+}
+
+/** Garante que um docente novo seja registrado na aba "Docentes". */
+function ensureDocenteRegistered_(docente, siape) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DOCENTES_SHEET);
+  if (!sheet) return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const data = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][1]).trim() === String(siape).trim()) return;
+    }
+  }
+  sheet.appendRow([docente, siape]);
+}
+
+/** Garante que uma disciplina nova seja registrada na aba "Disciplinas". */
+function ensureDisciplinaRegistered_(coddisc, nomedisc) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DISCIPLINAS_SHEET);
+  if (!sheet) return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const data = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(coddisc).trim()) return;
+    }
+  }
+  sheet.appendRow([coddisc, nomedisc]);
+}
+
+/** Monta o pacote completo devolvido ao cliente. */
+function buildPayload_() {
+  const rows = readAll_();
+  return {
+    rows: rows,
+    docentes: getDocentesList_(rows),
+    disciplinas: getDisciplinasList_(rows),
+    turmas: getTurmasList_(rows)
+  };
+}
+
+/** Chamada ao carregar a dashboard (e no botão "Sincronizar"). */
+function getData() {
+  const sheet = getSheet_();
+  seedIfEmpty_(sheet);
+  return buildPayload_();
+}
+
+/** Popula a planilha com dados iniciais se estiver vazia. */
+function seedIfEmpty_(sheet) {
+  if (sheet.getLastRow() > 1) return;
+  // (SEED_DATA omitido por brevidade; mantenha o array do código original)
+  const SEED_DATA = []; // Cole aqui o SEED_DATA do arquivo original, se necessário
+  if (SEED_DATA.length === 0) return;
+  sheet.getRange(2, 1, SEED_DATA.length + 998, 1).setNumberFormat('@');
+  const values = SEED_DATA.map(r => [
+    r.semestre, r.turma, r.docente, r.siape, r.coddisc, r.nomedisc, '', '', ''
+  ]);
+  if (values.length > 0) {
+    sheet.getRange(2, 1, values.length, HEADERS.length).setValues(values);
+  }
+}
+
+/** Localiza o índice (1-based) de uma linha pela chave. */
+function findRowIndex_(sheet, key) {
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    const k = keyOf_(data[i][0], data[i][1], String(data[i][3]), data[i][4]);
+    if (k === key) return i + 1;
+  }
+  return -1;
+}
+
+/** Marca Sim/Não (ou limpa) nos campos Enviou Ementa / Dentro do Modelo. */
+function setField(key, field, value) {
+  const sheet = getSheet_();
+  const rowNum = findRowIndex_(sheet, key);
+  if (rowNum === -1) throw new Error('Registro não encontrado na planilha');
+  const colMap = { enviou: 7, modelo: 8 };
+  const col = colMap[field];
+  if (!col) throw new Error('Campo inválido: ' + field);
+  sheet.getRange(rowNum, col).setValue(value || '');
+  if (field === 'enviou' && value !== 'Sim') {
+    sheet.getRange(rowNum, 8).setValue('');
+  }
+  return buildPayload_();
+}
+
+/** Adiciona um novo vínculo e registra docente/disciplina nas abas de referência. */
+function addRow(record) {
+  const sheet = getSheet_();
+  const nextRow = sheet.getLastRow() + 1;
+  sheet.getRange(nextRow, 1).setNumberFormat('@');
+  sheet.appendRow([
+    record.semestre, record.turma, record.docente, record.siape,
+    record.coddisc, record.nomedisc, '', '', ''
+  ]);
+  ensureDocenteRegistered_(record.docente, record.siape);
+  ensureDisciplinaRegistered_(record.coddisc, record.nomedisc);
+  return buildPayload_();
+}
+
+/** Remove uma disciplina daquele semestre. */
+function deleteRowByKey(key) {
+  const sheet = getSheet_();
+  const rowNum = findRowIndex_(sheet, key);
+  if (rowNum !== -1) sheet.deleteRow(rowNum);
+  return buildPayload_();
+}
+
+/** Duplica turmas/docentes/disciplinas de um semestre para outro. */
+function replicateSemester(origem, destino) {
+  const sheet = getSheet_();
+  const all = readAll_();
+  const base = all.filter(r => r.semestre === origem);
+  if (base.length === 0) throw new Error('Semestre de origem não tem vínculos');
+  if (all.some(r => r.semestre === destino)) throw new Error('Esse semestre já existe');
+  const values = base.map(r => [
+    destino, r.turma, r.docente, r.siape, r.coddisc, r.nomedisc, '', '', ''
+  ]);
+  const startRow = sheet.getLastRow() + 1;
+  sheet.getRange(startRow, 1, values.length, 1).setNumberFormat('@');
+  sheet.getRange(startRow, 1, values.length, HEADERS.length).setValues(values);
+  return buildPayload_();
+}

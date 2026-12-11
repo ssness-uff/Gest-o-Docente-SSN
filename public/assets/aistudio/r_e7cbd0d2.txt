@@ -1,0 +1,216 @@
+/**
+ * DASHBOARD DE PRESENÇAS EM PLENÁRIA — Backend (Apps Script) v2
+ * ------------------------------------------------------------
+ * Vincule este projeto à planilha "Lista de Presenças em Plenária 2023-2026".
+ * A planilha é a ÚNICA fonte de dados — não existe cópia local por navegador.
+ *
+ * Observação: a coluna DOCENTE armazena o nome completo, que PODE incluir o
+ * SIAPE entre parênteses (ex.: "ANA PAULA ORNELLAS MAURIEL (SIAPE 2336133)").
+ * Esse valor é o identificador único usado nas operações de leitura/gravação.
+ * O mascaramento do SIAPE é feito apenas na camada de exibição (frontend).
+ */
+
+const COLUNAS_TOTAIS = ['PRESENÇAS', 'FALTAS', 'JUSTIFICADA'];
+
+const STATUS_OPTIONS = [
+  'PRESENTE',
+  'AUSENTE',
+  'FALTA JUSTIFICADA POR EMAIL',
+  'AFASTAMENTO PÓS-DOUTORADO',
+  'LICENÇA CAPACITAÇÃO',
+  'LICENÇA MÉDICA',
+  'LICENÇA PRÊMIO',
+  'FIM DE CONTRATO'
+];
+
+function doGet(e) {
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('Dashboard de Presenças em Plenária')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+/* ---------- Leitura ---------- */
+
+function listarAnos() {
+  return SpreadsheetApp.getActive().getSheets().map(s => s.getName())
+    .filter(n => /^\d{4}$/.test(n))
+    .sort();
+}
+
+function _acharCabecalho(sheet) {
+  const values = sheet.getDataRange().getValues();
+  const idx = values.findIndex(r => String(r[0]).trim().toUpperCase() === 'DOCENTE');
+  if (idx === -1) throw new Error('Cabeçalho "DOCENTE" não encontrado na aba ' + sheet.getName());
+  return { values, idx };
+}
+
+function getDadosAno(nomeAba) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  if (!sheet) throw new Error('Aba não encontrada: ' + nomeAba);
+
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  const header = values[headerRowIndex];
+
+  const dates = [];
+  for (let c = 1; c < header.length; c++) {
+    const label = String(header[c]).trim();
+    if (!label || COLUNAS_TOTAIS.includes(label.toUpperCase())) break;
+    dates.push({ label, col: c });
+  }
+
+  const docentes = [];
+  let emSubstitutos = false;
+
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    const nome = String(values[r][0]).trim();
+    if (!nome) continue;
+    if (nome.toUpperCase().startsWith('SUBSTITUTO')) { emSubstitutos = true; continue; }
+
+    const presencas = {};
+    dates.forEach(d => {
+      const v = String(values[r][d.col] || '').trim();
+      if (v) presencas[d.label] = v;
+    });
+
+    docentes.push({ nome, substituto: emSubstitutos, presencas });
+  }
+
+  return {
+    ano: nomeAba,
+    datas: dates.map(d => d.label),
+    docentes,
+    statusOptions: STATUS_OPTIONS
+  };
+}
+
+/* ---------- Escrita ---------- */
+
+function salvarPresenca(nomeAba, nomeDocente, dataLabel, novoStatus) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  const header = values[headerRowIndex];
+
+  const col = header.findIndex(h => String(h).trim() === dataLabel);
+  if (col === -1) throw new Error('Data não encontrada: ' + dataLabel);
+
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === nomeDocente.trim()) {
+      sheet.getRange(r + 1, col + 1).setValue(novoStatus);
+      return { ok: true };
+    }
+  }
+  throw new Error('Docente não encontrado: ' + nomeDocente);
+}
+
+/**
+ * Salva várias mudanças de uma vez (usado pelo "preenchimento rápido").
+ * mudancas: [{ nomeDocente, dataLabel, novoStatus }, ...]
+ */
+function salvarPresencasEmLote(nomeAba, mudancas) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  const header = values[headerRowIndex];
+
+  const colPorLabel = {};
+  header.forEach((h, i) => { colPorLabel[String(h).trim()] = i; });
+
+  const linhaPorNome = {};
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    const nome = String(values[r][0]).trim();
+    if (nome) linhaPorNome[nome] = r;
+  }
+
+  let aplicadas = 0;
+  const naoEncontrados = [];
+  mudancas.forEach(m => {
+    const col = colPorLabel[m.dataLabel];
+    const r = linhaPorNome[m.nomeDocente.trim()];
+    if (col === undefined || r === undefined) { naoEncontrados.push(m.nomeDocente); return; }
+    sheet.getRange(r + 1, col + 1).setValue(m.novoStatus);
+    aplicadas++;
+  });
+
+  return { ok: true, aplicadas, naoEncontrados };
+}
+
+function adicionarPlenaria(nomeAba, dataLabel) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  const header = values[headerRowIndex];
+
+  let insertCol = header.findIndex(h => COLUNAS_TOTAIS.includes(String(h).trim().toUpperCase()));
+  if (insertCol === -1) insertCol = header.length;
+
+  sheet.insertColumnBefore(insertCol + 1);
+  sheet.getRange(headerRowIndex + 1, insertCol + 1).setValue(dataLabel);
+  return { ok: true };
+}
+
+function removerPlenaria(nomeAba, dataLabel) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  const header = values[headerRowIndex];
+  const col = header.findIndex(h => String(h).trim() === dataLabel);
+  if (col === -1) throw new Error('Data não encontrada: ' + dataLabel);
+  sheet.deleteColumn(col + 1);
+  return { ok: true };
+}
+
+function adicionarDocente(nomeAba, nomeCompleto, substituto) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values } = _acharCabecalho(sheet);
+
+  let insertRow = values.length;
+  for (let r = 0; r < values.length; r++) {
+    if (String(values[r][0]).trim().toUpperCase().startsWith('SUBSTITUTO')) {
+      if (!substituto) { insertRow = r; break; } // efetivo entra antes do bloco de substitutos
+      insertRow = values.length; // substituto entra no fim
+    }
+  }
+  sheet.insertRowBefore(insertRow + 1);
+  sheet.getRange(insertRow + 1, 1).setValue(nomeCompleto);
+  return { ok: true };
+}
+
+function removerDocente(nomeAba, nomeCompleto) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(nomeAba);
+  const { values, idx: headerRowIndex } = _acharCabecalho(sheet);
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === nomeCompleto.trim()) {
+      sheet.deleteRow(r + 1);
+      return { ok: true };
+    }
+  }
+  throw new Error('Docente não encontrado: ' + nomeCompleto);
+}
+
+/**
+ * Cria um novo ano (nova aba) duplicando a lista de docentes de uma aba existente,
+ * sem nenhuma data de plenária ainda (fica para o usuário adicionar pelo dashboard).
+ */
+function criarAno(novoAno, anoOrigem) {
+  const ss = SpreadsheetApp.getActive();
+  if (ss.getSheetByName(novoAno)) throw new Error('O ano ' + novoAno + ' já existe.');
+
+  const origem = ss.getSheetByName(anoOrigem);
+  if (!origem) throw new Error('Ano de origem não encontrado: ' + anoOrigem);
+
+  const nova = ss.insertSheet(novoAno);
+  const { values, idx: headerRowIndex } = _acharCabecalho(origem);
+
+  nova.getRange(1, 1, 1, 4).setValues([['DOCENTE', 'PRESENÇAS', 'FALTAS', 'JUSTIFICADA']]);
+  let destRow = 2;
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    const nome = String(values[r][0]).trim();
+    if (!nome) continue;
+    nova.getRange(destRow, 1).setValue(values[r][0]);
+    destRow++;
+  }
+  return { ok: true };
+}

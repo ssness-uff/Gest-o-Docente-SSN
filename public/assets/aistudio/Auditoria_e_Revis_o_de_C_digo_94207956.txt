@@ -1,0 +1,6 @@
+Auditoria e Revisão de Código reduzir artificialidade
+
+1. Faça uma auditoria e liste cada sinal de "cara de IA" na tela; Revise como o agente mantenha o contexto de todos os arquivos em busca de falhas de segurança, bugs de lógica e oportunidades de refatoração
+2. Tire uma direção do seu produto, não da moda; reduza a artificialidade
+3. Inspecione e aplique os ajustes: Utilize a visualização de código em abas para conferir as alterações sugeridas pelo agente e reverta para versões anteriores pelo histórico integrado caso algo quebre.
+4. Corrija em 9 passadas, como um designer: espaçamento, cor, ícones, texto, tipografia, layout, detalhes, visuais e movimento

@@ -1,0 +1,6 @@
+{
+  "name": "Gestão Docente",
+  "description": "Plataforma unificada de gestão docente para equipes ágeis: Controle SCDP, Acompanhamento SEI, Plenárias, Ementas e Progressão Funcional (SSN/UFF).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

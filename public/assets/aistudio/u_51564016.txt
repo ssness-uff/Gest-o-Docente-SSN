@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acompanhamento SEI · Painel Institucional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --paper-0:#F5F8F3; --paper-1:#FFFFFF; --paper-2:#ECF2E8; --paper-3:#D9E4D2;
+  --ink-0:#0C1A10; --ink-1:#1B2A1E; --ink-2:#46584A; --ink-3:#7B8A7E;
+  --line-1:#D9E3D3; --line-2:#B9C7B2;
+  --brand:#2F6B4F; --brand-2:#1B4332; --brand-3:#173A2A;
+  --brand-soft:#DCEFE2; --brand-text:#173A2A; --brand-glow:rgba(47,107,79,.28);
+  --gold:#D4A017; --gold-2:#B3860F; --gold-soft:#FBEFC9;
+  --ok:#2F6B4F; --ok-bg:#DCEFE2;
+  --warn:#8A6508; --warn-bg:#FBEFC9;
+  --danger:#B03A3A; --danger-bg:#F7E0E0;
+  --info:#2F6B4F; --info-bg:#ECF2E8;
+  --r-sm:8px; --r:12px; --r-lg:16px; --r-full:999px;
+  --sh-xs:0 1px 2px rgba(15,30,20,.05);
+  --sh-md:0 2px 4px rgba(15,30,20,.06),0 10px 24px rgba(15,30,20,.10);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="dark"]{ color-scheme:light; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",system-ui,sans-serif;font-size:14px;color:var(--ink-1);background:var(--paper-0);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--ink-0)}
+::selection{background:var(--gold-soft);color:var(--ink-0)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--r-sm)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:var(--r-full)}
+
+.app-header{position:relative;overflow:hidden;background:
+  linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%);color:#f6efe2}
+.app-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg, transparent, #b58a3f 20%, #b58a3f 80%, transparent)}
+.header-inner{max-width:1360px;margin:0 auto;padding:20px 28px 22px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.crest-row{display:flex;align-items:center;gap:16px}
+.crest{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(246,239,226,.22);display:flex;align-items:center;justify-content:center;font-size:22px;color:#f2e8cd}
+.crest-title h1{color:#f8f1e0;font-size:20px;line-height:1.2}
+.crest-title .sub{font-size:12px;color:rgba(246,239,226,.72)}
+.pill-gold{display:inline-block;padding:3px 10px;border-radius:var(--r-full);background:var(--gold);color:var(--brand-2);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:var(--r-sm);padding:9px 15px;font-size:13px;font-weight:600;border:1px solid transparent;transition:all .18s var(--ease);line-height:1}
+.btn i{font-size:11.5px}
+.btn-primary{background:var(--brand);color:#f6efe2;border-color:var(--brand)}
+.btn-primary:hover{background:var(--brand-2)}
+.btn-gold{background:var(--gold);color:var(--brand-2);border-color:var(--gold)}
+.btn-gold:hover{background:var(--gold-2);color:#f6efe2}
+.btn-ghost{background:rgba(255,255,255,.08);border-color:rgba(246,239,226,.2);color:#f6efe2}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.btn-outline{background:var(--paper-1);border-color:var(--line-1);color:var(--ink-1)}
+.btn-outline:hover{background:var(--paper-2);border-color:var(--line-2)}
+.btn-sm{padding:5px 9px;font-size:11.5px}
+.role-select{background:rgba(255,255,255,.08);border:1px solid rgba(246,239,226,.2);color:#f6efe2;border-radius:var(--r-sm);padding:8px 12px;font-size:12.5px;font-weight:500}
+.role-select option{color:#131820}
+.theme-toggle{background:rgba(255,255,255,.08);border:1px solid rgba(246,239,226,.2);color:#f6efe2;width:36px;height:36px;border-radius:var(--r-sm);display:inline-flex;align-items:center;justify-content:center}
+
+.subbar{background:var(--paper-1);border-bottom:1px solid var(--line-1)}
+.subbar-inner{max-width:1360px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.meta-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.meta{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.meta i{color:var(--gold);font-size:12px}
+.meta .lbl{color:var(--ink-3);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;font-weight:600}
+.meta .val{color:var(--ink-1);font-weight:600;font-variant-numeric:tabular-nums}
+.progress-wrap{display:flex;align-items:center;gap:12px;min-width:280px}
+.progress-track{height:8px;flex:1;background:var(--paper-3);border-radius:var(--r-full);overflow:hidden}
+.progress-fill{height:100%;border-radius:var(--r-full);background:linear-gradient(90deg, var(--brand), var(--gold));box-shadow:0 0 8px rgba(181,138,63,.35);transition:width .5s var(--ease)}
+.progress-pct{font-size:12px;font-weight:700;color:var(--brand-text);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+
+.shell{max-width:1360px;margin:0 auto;padding:22px 28px 40px;display:grid;grid-template-columns:290px 1fr;gap:22px;align-items:flex-start}
+.sidebar{background:var(--paper-1);border:1px solid var(--line-1);border-radius:var(--r-lg);padding:16px;position:sticky;top:16px;box-shadow:var(--sh-xs)}
+.filter-block{background:var(--paper-2);border:1px solid var(--line-1);border-radius:var(--r);padding:12px;margin-bottom:14px}
+.filter-block h4{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);font-weight:600;margin-bottom:8px;font-family:Inter,sans-serif}
+.filter-input{width:100%;padding:8px 11px;border-radius:var(--r-sm);border:1px solid var(--line-1);background:var(--paper-1);font-size:12.5px;color:var(--ink-1);margin-bottom:6px}
+.filter-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+
+.pend-list{list-style:none;display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.pend-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r-sm);font-size:12px;color:var(--ink-2);cursor:pointer;transition:all .15s var(--ease);border-left:3px solid transparent;user-select:none}
+.pend-item:hover{background:var(--paper-2);color:var(--ink-1)}
+.pend-item.active{background:var(--brand-soft);border-left-color:var(--gold);color:var(--brand-text);font-weight:600}
+.pend-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pend-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pend-item .n{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--paper-3);padding:1px 6px;border-radius:var(--r-full)}
+.pend-item.active .n{background:var(--gold);color:var(--brand-2)}
+
+.nav-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);color:var(--ink-2);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s var(--ease);border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:var(--paper-2);color:var(--ink-1)}
+.nav-item.active{background:var(--brand-soft);border-left-color:var(--gold);color:var(--brand-text);font-weight:600}
+.nav-item.active i{color:var(--brand)}
+.nav-item i{width:16px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+.nav-item .count{margin-left:auto;padding:2px 7px;border-radius:var(--r-full);background:var(--paper-3);color:var(--ink-3);font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:600}
+.nav-sep{height:1px;background:var(--line-1);margin:10px 4px}
+
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--paper-1);border:1px solid var(--line-1);border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh-xs);position:relative;overflow:hidden;transition:all .2s var(--ease);cursor:pointer}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+.kpi.warn::before{background:var(--warn)}
+.kpi.danger::before{background:var(--danger)}
+.kpi.ok::before{background:var(--ok)}
+.kpi.gold::before{background:var(--gold)}
+.kpi.info::before{background:var(--info)}
+.kpi-row{display:flex;align-items:center;gap:10px}
+.kpi-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--brand-soft);color:var(--brand)}
+.kpi.warn .kpi-icon{background:var(--warn-bg);color:var(--warn)}
+.kpi.danger .kpi-icon{background:var(--danger-bg);color:var(--danger)}
+.kpi.ok .kpi-icon{background:var(--ok-bg);color:var(--ok)}
+.kpi.gold .kpi-icon{background:var(--gold-soft);color:var(--gold-2)}
+.kpi.info .kpi-icon{background:var(--info-bg);color:var(--info)}
+.kpi-label{font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-value{font-size:22px;font-weight:700;color:var(--ink-0);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:1px}
+
+.panel{background:var(--paper-1);border:1px solid var(--line-1);border-radius:var(--r-lg);box-shadow:var(--sh-xs);overflow:hidden}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--line-1);background:
+  var(--paper-1);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative}
+.panel-head::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:1px;background:linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);opacity:.35}
+.panel-head-left{display:flex;align-items:center;gap:12px;min-width:0}
+.panel-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#f6efe2;font-size:14px;flex-shrink:0;background:linear-gradient(135deg, var(--brand), var(--brand-2))}
+.panel-icon.gold{background:linear-gradient(135deg, var(--gold), var(--gold-2));color:var(--brand-2)}
+.panel-title{font-size:14.5px;font-family:"Source Serif 4",Georgia,serif;color:var(--ink-0);font-weight:600}
+.panel-sub{font-size:11px;color:var(--ink-3);margin-top:1px}
+.panel-head-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+.table-wrap{max-height:640px;overflow:auto}
+table.tbl{width:100%;border-spacing:0;border-collapse:separate}
+table.tbl thead th{position:sticky;top:0;z-index:2;background:var(--paper-2);color:var(--ink-2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:10px 12px;text-align:left;border-bottom:1px solid var(--line-1);font-family:Inter,sans-serif;white-space:nowrap}
+table.tbl tbody td{padding:10px 12px;font-size:12.5px;color:var(--ink-1);border-bottom:1px solid var(--line-1);vertical-align:middle;position:relative}
+table.tbl tbody tr{transition:background .15s var(--ease)}
+table.tbl tbody tr:hover td{background:var(--paper-2)}
+table.tbl tbody tr.sel td{background:var(--gold-soft)}
+table.tbl tbody tr.urgente td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+table.tbl tbody tr.critico td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+table.tbl tbody tr.encaminhado td{opacity:.75}
+/* Densidade compacta da grade principal */
+.shell{max-width:1500px;padding:16px 20px 30px;grid-template-columns:260px 1fr;gap:16px}
+.main{gap:14px}
+.kpis{gap:9px}
+.kpi{padding:11px}
+.table-wrap{max-height:680px}
+table.tbl thead th{padding:8px 9px;font-size:9.5px}
+table.tbl tbody td{padding:7px 9px;font-size:11.5px}
+td.c-numero,th.c-numero{min-width:175px;white-space:nowrap}
+td.c-tipo,th.c-tipo{min-width:250px;max-width:none;white-space:nowrap}
+td.c-interessado,th.c-interessado{min-width:135px;max-width:185px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.c-pend,th.c-pend{min-width:125px;max-width:150px}
+td.c-pend .pend-badge,.pend-badge{font-size:9.5px;padding:3px 6px;line-height:1.15;white-space:nowrap}
+td.c-acoes,th.c-acoes{min-width:180px}
+.cell-num{font-size:11px}
+.cell-sub{font-size:9.5px}
+
+td.c-tipo,th.c-tipo{min-width:240px;max-width:320px}
+td.c-interessado,th.c-interessado{min-width:160px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.c-pend,th.c-pend{min-width:200px}
+td.c-acoes,th.c-acoes{white-space:nowrap;text-align:right;min-width:220px}
+.cell-num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:var(--brand-text);cursor:pointer;font-weight:600}
+.cell-num:hover{text-decoration:underline dotted}
+.cell-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+.cell-center{text-align:center;font-variant-numeric:tabular-nums}
+.empty-state{padding:48px 24px;text-align:center;color:var(--ink-3);font-size:13px}
+.empty-state i{font-size:28px;color:var(--line-2);display:block;margin-bottom:10px}
+.link-clip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--info-bg);color:var(--info);font-size:10px;margin-left:6px;text-decoration:none;transition:all .15s var(--ease)}
+.link-clip:hover{background:var(--info);color:#fff}
+
+.pend-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--r-full);font-size:10.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.pend-badge .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pend-badge.p1{background:#fde2e2;color:#822727}.pend-badge.p1 .dot{background:#822727}
+.pend-badge.p2{background:#fbd6b5;color:#7a3b0a}.pend-badge.p2 .dot{background:#7a3b0a}
+.pend-badge.p3{background:#fde8a8;color:#7c5b0d}.pend-badge.p3 .dot{background:#7c5b0d}
+.pend-badge.p4{background:#c8e6f4;color:#1c4d6e}.pend-badge.p4 .dot{background:#1c4d6e}
+.pend-badge.p5{background:#f8ddc2;color:#7c3d0a}.pend-badge.p5 .dot{background:#7c3d0a}
+.pend-badge.p6{background:#d6efd6;color:#1e4d24}.pend-badge.p6 .dot{background:#1e4d24}
+.pend-badge.p7{background:#d5d5f4;color:#2f2f7c}.pend-badge.p7 .dot{background:#2f2f7c}
+
+.sit-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--r-full);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.sit-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sit-andamento{background:var(--info-bg);color:var(--info)}
+.sit-encaminhar{background:var(--gold-soft);color:var(--gold-2)}
+.sit-ciencia-int,.sit-ciencia-chef{background:var(--warn-bg);color:var(--warn)}
+
+.ciencias{display:inline-flex;gap:3px}
+.chip-ci{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;background:var(--paper-3);color:var(--ink-3);border:1px solid var(--line-1);cursor:pointer;transition:all .15s var(--ease)}
+.chip-ci:hover{transform:scale(1.1)}
+.chip-ci.ok{background:var(--brand-soft);color:var(--brand-text);border-color:var(--brand)}
+.chip-ci.ssn.ok{background:var(--gold-soft);color:var(--gold-2);border-color:var(--gold)}
+
+.bulk-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120%);z-index:80;background:var(--ink-0);color:#f6efe2;border-radius:var(--r-full);padding:10px 14px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);transition:transform .25s var(--ease);flex-wrap:wrap}
+.bulk-bar.show{transform:translateX(-50%) translateY(0)}
+.bulk-bar .cont{font-size:13px;font-weight:600}
+.bulk-bar .cont b{color:var(--gold);font-family:ui-monospace,Menlo,monospace}
+.bulk-bar .sep{width:1px;height:20px;background:rgba(255,255,255,.2)}
+.bulk-bar .actions{display:flex;gap:6px;flex-wrap:wrap}
+.bulk-bar button{background:rgba(255,255,255,.1);color:#f6efe2;border:1px solid rgba(255,255,255,.16);border-radius:var(--r-full);padding:6px 12px;font-size:11.5px;font-weight:600;transition:all .15s var(--ease)}
+.bulk-bar button:hover{background:rgba(255,255,255,.2)}
+.bulk-bar .close{background:transparent;border:none;font-size:16px;padding:0 6px;color:#f6efe2}
+
+
+/* ============================================================
+   COMPARADOR DA CAIXA SEI
+   ============================================================ */
+.compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.compare-card{border:1px solid var(--line-1);border-radius:var(--r);background:var(--paper-2);padding:12px}
+.compare-card .num{font-size:21px;font-weight:700;color:var(--ink-0);font-variant-numeric:tabular-nums}
+.compare-card .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:700;margin-top:2px}
+.compare-section{margin-top:12px;border:1px solid var(--line-1);border-radius:var(--r);overflow:hidden}
+.compare-section-head{padding:9px 12px;background:var(--paper-2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px}
+.compare-list{max-height:220px;overflow:auto}
+.compare-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-top:1px solid var(--line-1);font-size:12px}
+.compare-item:first-child{border-top:0}
+.compare-item .processo{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--brand-text)}
+.compare-item .sec{color:var(--ink-3);font-size:10.5px}
+.compare-ok{color:var(--ok)}
+.compare-warn{color:var(--warn)}
+.compare-danger{color:var(--danger)}
+.compare-info{color:var(--info)}
+.compare-note{padding:10px 12px;border-left:3px solid var(--gold);background:var(--gold-soft);color:var(--gold-2);font-size:11.5px;border-radius:6px;margin-top:10px}
+@media(max-width:800px){.compare-grid{grid-template-columns:1fr}}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.14em}
+.field label .req{color:var(--danger);font-weight:700}
+.field input,.field select,.field textarea{padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--line-1);background:var(--paper-1);font-size:13px;color:var(--ink-1);transition:border-color .15s var(--ease),box-shadow .15s var(--ease);appearance:none}
+.field textarea{resize:vertical;min-height:70px;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.field select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%2379808f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.field.destaque{padding:12px;background:var(--gold-soft);border:1px dashed var(--gold);border-radius:var(--r)}
+.field.destaque label{color:var(--gold-2);font-weight:700}
+.field.destaque select{border-color:var(--gold);font-weight:600}
+.field .hint{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+
+.check-row{display:flex;align-items:center;gap:9px;padding:7px 0;cursor:pointer;user-select:none;font-size:12.5px;color:var(--ink-1)}
+.check-row input{display:none}
+.check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-2);background:var(--paper-1);display:flex;align-items:center;justify-content:center;transition:all .15s var(--ease);flex-shrink:0}
+.check-box svg{width:11px;height:11px;transform:scale(0);transition:transform .18s var(--ease)}
+.check-row input:checked + .check-box{background:var(--brand);border-color:var(--brand)}
+.check-row input:checked + .check-box.gold{background:var(--gold);border-color:var(--gold)}
+.check-row input:checked + .check-box svg{transform:scale(1)}
+
+.paste-area{width:100%;min-height:200px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;border:1.5px dashed var(--gold);border-radius:var(--r);background:var(--gold-soft);color:var(--ink-1);resize:vertical}
+.paste-area:focus{outline:none;border-color:var(--gold-2);background:var(--paper-1);box-shadow:0 0 0 4px var(--gold-soft)}
+.help{font-size:11.5px;color:var(--ink-3);margin-bottom:10px;line-height:1.55}
+.help strong{color:var(--ink-1)}
+.help code{background:var(--paper-2);padding:1px 5px;border-radius:4px;font-size:11px;color:var(--brand-text)}
+
+.templates{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.template-btn{background:var(--paper-1);border:1px solid var(--line-1);color:var(--ink-2);border-radius:var(--r-full);padding:5px 11px;font-size:11.5px;font-weight:500;transition:all .15s var(--ease)}
+.template-btn:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text)}
+
+.preview{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:var(--paper-2);border:1px solid var(--line-1);font-size:12.5px;max-height:320px;overflow:auto}
+.preview-item{padding:9px 0;border-bottom:1px solid var(--line-1)}
+.preview-item:last-child{border-bottom:none}
+.preview-item .num{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:var(--brand-text);font-size:12px}
+.preview-item .assunto{font-size:12.5px;color:var(--ink-1);margin-top:3px}
+.preview-item .meta{font-size:11.5px;color:var(--ink-3);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.preview-item .mov{font-size:11.5px;color:var(--ink-2);margin-top:6px;padding:6px 8px;background:var(--paper-1);border-left:2px solid var(--gold);border-radius:4px;font-family:ui-monospace,Menlo,monospace}
+.diff-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:6px;padding:6px 8px;background:var(--paper-1);border-radius:6px;font-size:11.5px}
+.diff-row .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:700}
+.diff-row .antes{color:var(--ink-3);text-decoration:line-through}
+.diff-row .depois{color:var(--ok);font-weight:600}
+.diff-row .seta{color:var(--gold);font-size:14px}
+.diff-row.novo{background:var(--ok-bg);color:var(--ok);font-weight:600}
+
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(19,24,32,.55);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fadeIn .18s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper-1);border-radius:var(--r-lg);border:1px solid var(--line-1);width:100%;max-width:840px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(20,24,32,.35);animation:popIn .22s var(--ease);overflow:hidden}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--line-1);background:var(--paper-1);display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;flex-shrink:0}
+.modal-head::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:1px;background:linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);opacity:.35}
+.modal-head h3{font-size:15px;display:flex;align-items:center;gap:10px}
+.modal-head h3 i{color:var(--gold);font-size:14px}
+.modal-close{background:none;border:none;font-size:18px;color:var(--ink-3);padding:6px 8px;border-radius:var(--r-sm)}
+.modal-close:hover{background:var(--paper-2);color:var(--ink-0)}
+.modal-body{overflow-y:auto;flex:1;padding:0}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--line-1);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--paper-1)}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px;font-size:13px}
+.detail-grid .full{grid-column:1/-1}
+.detail-grid .item{display:flex;flex-direction:column;gap:3px}
+.detail-grid .lbl{font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+.detail-grid .val{color:var(--ink-1);font-weight:500}
+
+.timeline{list-style:none;padding:18px}
+.timeline li{position:relative;padding:0 0 16px 24px;margin-left:8px;border-left:2px solid var(--line-1)}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--paper-1);box-shadow:0 0 0 3px var(--gold-soft)}
+.timeline .tl-date{font-size:11px;color:var(--ink-3);font-weight:600;font-family:ui-monospace,Menlo,monospace}
+.timeline .tl-desc{font-size:12.5px;color:var(--ink-1);margin-top:2px}
+.timeline .tl-author{font-size:11px;color:var(--gold-2);font-weight:600;margin-top:2px}
+
+.interessado-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:18px}
+.interessado-card{background:var(--paper-1);border:1px solid var(--line-1);border-radius:var(--r);padding:14px;position:relative}
+.interessado-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:var(--r) 0 0 var(--r)}
+.interessado-card h4{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--ink-0);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.interessado-card .proc-item{padding:9px 0;border-bottom:1px solid var(--line-1);font-size:12.5px}
+.interessado-card .proc-item:last-child{border-bottom:none;padding-bottom:0}
+.interessado-card .proc-item .num{font-family:ui-monospace,Menlo,monospace;color:var(--brand-text);font-weight:600;cursor:pointer}
+.interessado-card .proc-item .assunto{color:var(--ink-2);font-size:11.5px;margin-top:3px}
+
+.grafico{padding:18px}
+.grafico svg{width:100%;height:auto;display:block}
+.grafico .legenda{display:flex;gap:20px;font-size:11.5px;color:var(--ink-2);margin-top:10px;flex-wrap:wrap}
+.grafico .legenda .item{display:flex;align-items:center;gap:6px}
+.grafico .legenda .swatch{width:14px;height:3px;border-radius:2px}
+
+.app-footer{max-width:1360px;margin:0 auto;padding:20px 28px;border-top:1px solid var(--line-1);display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11.5px;color:var(--ink-3);flex-wrap:wrap}
+.app-footer i{color:var(--gold)}
+
+.hide-mobile{display:inline}
+
+.kbd{display:inline-block;padding:1px 5px;background:var(--paper-3);border:1px solid var(--line-2);border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--ink-2);font-weight:600}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.shell{grid-template-columns:230px 1fr;padding-left:14px;padding-right:14px}.sidebar{padding:12px}}
+@media (max-width:900px){.shell{grid-template-columns:1fr;padding:16px}.sidebar{position:static}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.header-inner,.subbar-inner,.app-footer{padding-left:18px;padding-right:18px}.form-grid,.detail-grid{grid-template-columns:1fr;padding:16px}}
+@media (max-width:420px){.kpis{grid-template-columns:1fr}.header-actions .btn span{display:none}.meta .lbl{display:none}.hide-mobile{display:none}.shell{padding-left:10px;padding-right:10px}}
+
+@media print{
+  .sidebar,.header-actions,.app-header::after,.theme-toggle,.btn,.bulk-bar{display:none!important}
+  body{background:#fff}
+  .shell{display:block;padding:0;max-width:none}
+  .panel,.kpi{box-shadow:none;border-color:#ccc;break-inside:avoid}
+  .app-header{color:#000;background:#fff;border-bottom:2px solid #000}
+  .crest-title h1,.crest-title .sub{color:#000}
+  .subbar{background:#fff}
+  .table-wrap{max-height:none;overflow:visible}
+  table.tbl thead th{position:static}
+}
+
+/* Refinamentos visuais SSN · UFF; regras limitadas à apresentação. */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+::selection{background:var(--gold-soft);color:var(--ink-0)}
+::-webkit-scrollbar{width:7px;height:7px}
+.app-header{background:linear-gradient(180deg,var(--brand),var(--brand-2));color:#F3F8F1}
+.modal-head{background:var(--paper-1)}
+.panel-icon{background:var(--brand);color:#F3F8F1}
+.panel-icon.gold{background:var(--gold);color:var(--brand-2)}
+.link-clip:hover{background:var(--brand-soft);color:var(--brand-text)}
+.pend-badge.p4{background:var(--brand-soft);color:var(--brand-text)}
+.pend-badge.p4 .dot{background:var(--brand)}
+.pend-badge.p7{background:var(--paper-2);color:var(--ink-2)}
+.pend-badge.p7 .dot{background:var(--ink-2)}
+.info,.info-badge,.status-info{color:var(--brand-text);background:var(--info-bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="crest-row">
+      <div class="crest"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="crest-title">
+        <h1>Acompanhamento SEI <span class="pill-gold">UFF</span></h1>
+        <div class="sub">Controle de processos e encaminhamentos · SSN</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="toggleTema()" title="Tema"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+      <button class="btn btn-ghost" onclick="window.print()"><i class="fa-solid fa-print"></i><span>Imprimir</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="subbar-inner">
+    <div class="meta-row">
+      <div class="meta"><i class="fa-regular fa-calendar"></i><span class="lbl">Hoje</span><span class="val" id="metaData">—</span></div>
+      <div class="meta"><i class="fa-solid fa-inbox"></i><span class="lbl">Ativos</span><span class="val" id="metaAtivos">0 / 0</span></div>
+      <div class="meta"><i class="fa-solid fa-cloud-arrow-down"></i><span class="lbl">Sincronização</span><span class="val" id="metaSync">—</span></div>
+    </div>
+    <div class="progress-wrap">
+      <span style="font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.14em;font-weight:600">Encaminhados</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="filter-block">
+      <h4>Pendências <span style="float:right;color:var(--ink-2)" id="pendTotal">0</span></h4>
+      <ul class="pend-list" id="pendList"></ul>
+      <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="limparFiltros()">
+        <i class="fa-solid fa-xmark"></i> Limpar filtros
+      </button>
+    </div>
+
+    <div class="filter-block">
+      <h4>Buscar</h4>
+      <input class="filter-input" id="buscaInput" placeholder="Nº, tipo, interessado… (/)" oninput="renderizarTabela()">
+    </div>
+
+    <nav>
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="tabela" onclick="mudarView(this)">
+          <i class="fa-solid fa-table-list"></i><span>Ativos</span><span class="count" id="countAtivos">0</span>
+        </li>
+        <li class="nav-item" data-view="encaminhados" onclick="mudarView(this)">
+          <i class="fa-solid fa-paper-plane"></i><span>Encaminhados</span><span class="count" id="countEnc">0</span>
+        </li>
+        <li class="nav-item" data-view="interessados" onclick="mudarView(this)">
+          <i class="fa-solid fa-user-group"></i><span>Por interessado</span><span class="count" id="countInteressados">0</span>
+        </li>
+        <li class="nav-item" data-view="grafico" onclick="mudarView(this)">
+          <i class="fa-solid fa-chart-line"></i><span>Movimentações</span>
+        </li>
+        <li class="nav-sep"></li>
+        <li class="nav-item" data-view="historico" onclick="mudarView(this)">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>Histórico</span>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="nav-sep"></div>
+
+    <div style="padding:2px 4px 4px">
+      <div class="help" style="margin-bottom:8px"><strong>Ações rápidas</strong></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:6px" onclick="abrirImportacao()">
+        <i class="fa-solid fa-file-import"></i> Inserir do Controle
+      </button>
+      <button class="btn btn-outline" style="width:100%;justify-content:center;margin-bottom:6px" onclick="abrirComparadorCaixa()">
+        <i class="fa-solid fa-code-compare"></i> Comparar caixa SEI
+      </button>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:6px" onclick="abrirFormulario()">
+        <i class="fa-solid fa-plus"></i> Novo processo <span class="kbd" style="margin-left:6px">N</span>
+      </button>
+      <button class="btn btn-outline" style="width:100%;justify-content:center;margin-bottom:6px" onclick="sincronizar()">
+        <i class="fa-solid fa-rotate"></i> Sincronizar
+      </button>
+      <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="gerarRascunhoEmail()">
+        <i class="fa-regular fa-envelope"></i> Rascunho semanal
+      </button>
+    </div>
+
+    <div style="padding-top:8px;border-top:1px solid var(--line-1);margin-top:10px;font-size:11px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <span class="kbd">N</span> novo · <span class="kbd">/</span> buscar · <span class="kbd">Esc</span> fechar
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="panel" id="view-tabela">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <div class="panel-icon"><i class="fa-solid fa-table-list"></i></div>
+          <div>
+            <div class="panel-title">Processos ativos</div>
+            <div class="panel-sub" id="subTabela">0 processos</div>
+          </div>
+        </div>
+        <div class="panel-head-actions">
+          <button class="btn btn-outline btn-sm" onclick="selecionarTodos()"><i class="fa-solid fa-check-double"></i> Todos</button>
+          <button class="btn btn-outline btn-sm" onclick="limparSelecao()"><i class="fa-solid fa-xmark"></i> Nenhum</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" id="chkTodos" onchange="toggleTodos(this)"></th>
+                <th class="c-numero">Nº Processo</th>
+                <th class="c-tipo">Tipo</th>
+                <th class="c-interessado">Interessado</th>
+                <th class="c-pend">Pendência</th>
+                <th>Situação</th>
+                <th>Ciências</th>
+                <th class="c-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+          </table>
+          <div class="empty-state" id="vazioTabela" style="display:none">
+            <i class="fa-regular fa-folder-open"></i> Nenhum processo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="view-encaminhados" style="display:none">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <div class="panel-icon gold"><i class="fa-solid fa-paper-plane"></i></div>
+          <div><div class="panel-title">Processos encaminhados</div><div class="panel-sub">Reativados automaticamente ao retornarem</div></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th class="c-numero">Nº Processo</th>
+                <th class="c-tipo">Tipo</th>
+                <th class="c-interessado">Interessado</th>
+                <th>Destino</th>
+                <th class="cell-center">Data</th>
+                <th class="c-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="corpoEncaminhados"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="view-interessados" style="display:none">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <div class="panel-icon gold"><i class="fa-solid fa-user-group"></i></div>
+          <div><div class="panel-title">Por interessado</div><div class="panel-sub">Processos agrupados por pessoa</div></div>
+        </div>
+      </div>
+      <div class="panel-body"><div class="interessado-grid" id="gridInteressados"></div></div>
+    </section>
+
+    <section class="panel" id="view-grafico" style="display:none">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <div class="panel-icon gold"><i class="fa-solid fa-chart-line"></i></div>
+          <div><div class="panel-title">Movimentações por semana</div><div class="panel-sub">Entradas e saídas nas últimas 8 semanas</div></div>
+        </div>
+      </div>
+      <div class="panel-body"><div class="grafico" id="grafico"></div></div>
+    </section>
+
+    <section class="panel" id="view-historico" style="display:none">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <div class="panel-icon gold"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div><div class="panel-title">Histórico global</div><div class="panel-sub">Todas as movimentações capturadas</div></div>
+        </div>
+      </div>
+      <div class="panel-body"><ul class="timeline" id="timelineGlobal"></ul></div>
+    </section>
+  </main>
+</div>
+
+<footer class="app-footer">
+  <div><i class="fa-solid fa-shield-halved"></i> Acompanhamento SEI · Página1 + HistóricoEncaminhamentos + Backups</div>
+  <div>Última atualização: <span id="footerSync">—</span></div>
+</footer>
+
+<div class="bulk-bar" id="bulkBar">
+  <span class="cont"><b id="bulkCount">0</b> selecionado(s)</span>
+  <span class="sep"></span>
+  <div class="actions">
+    <button onclick="bulkSetPendencia()"><i class="fa-solid fa-tag"></i> Pendência</button>
+    <button onclick="bulkEncaminhar()"><i class="fa-solid fa-paper-plane"></i> Encaminhar</button>
+    <button onclick="bulkCiencia('chefia')"><i class="fa-solid fa-user-tie"></i> Ciência chefia</button>
+    <button onclick="bulkCiencia('interessado')"><i class="fa-solid fa-user"></i> Ciência interessado</button>
+    <button onclick="bulkCiencia('ssn')"><i class="fa-solid fa-stamp"></i> Visto SSN</button>
+  </div>
+  <span class="sep"></span>
+  <button class="close" onclick="limparSelecao()">&times;</button>
+</div>
+
+<!-- Modal Importar -->
+<div class="overlay" id="modalImportar" role="dialog">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-file-import"></i> Inserir processos em bloco</h3>
+      <button class="modal-close" onclick="fecharModal('modalImportar')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:18px">
+        <p class="help">Cole o bloco do SEI. O sistema reconhece <code>nº</code>, <code>tipo</code>, <code>interessado</code> e <code>andamento</code>. Reimportações mostram <strong>diff visual</strong> antes de confirmar.</p>
+        <textarea class="paste-area" id="textoColado" placeholder="Cole aqui…"></textarea>
+        <div id="previewImportacao"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('modalImportar')">Cancelar</button>
+      <button class="btn btn-outline" onclick="previsualizarImportacao()"><i class="fa-regular fa-eye"></i> Pré-visualizar</button>
+      <button class="btn btn-primary" onclick="confirmarImportacao()"><i class="fa-solid fa-check"></i> Inserir / Atualizar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal Comparar Caixa SEI -->
+<div class="overlay" id="modalComparadorCaixa" role="dialog">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-code-compare"></i> Comparar caixa de processos do SEI</h3>
+      <button class="modal-close" onclick="fecharModal('modalComparadorCaixa')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:18px">
+        <p class="help">
+          Cole a relação atual de processos que está na <strong>caixa do SSN</strong>.
+          O comparador usa somente o <strong>número do processo</strong> e não altera a planilha.
+          Ele identifica o que permaneceu, o que saiu e o que apareceu agora.
+        </p>
+        <textarea class="paste-area" id="textoComparadorCaixa"
+          placeholder="Cole aqui a lista/tabela copiada do SEI. Ex.:&#10;23069.170101/2026-03&#10;23069.182054/2026-32&#10;..."></textarea>
+        <div id="resultadoComparadorCaixa"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('modalComparadorCaixa')">Fechar</button>
+      <button class="btn btn-outline" onclick="limparComparadorCaixa()">Limpar</button>
+      <button class="btn btn-primary" onclick="executarComparacaoCaixa()"><i class="fa-solid fa-code-compare"></i> Comparar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Formulário -->
+<div class="overlay" id="modalFormulario" role="dialog">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-pen-to-square"></i> <span id="tituloFormulario">Novo processo</span></h3>
+      <button class="modal-close" onclick="fecharModal('modalFormulario')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field required full">
+          <label>Nº Processo SEI <span class="req">*</span></label>
+          <input id="fNumero" placeholder="23069.XXXXXX/AAAA-DD" maxlength="20" oninput="aplicarMascaraSEI(this)" inputmode="numeric">
+          <div class="hint">Formato: 23069.XXXXXX/AAAA-DD</div>
+        </div>
+
+        <div class="field required full">
+          <label>Tipo de processo <span class="req">*</span></label>
+          <input id="fAssunto" placeholder="Ex.: Graduação: Regime Excepcional de Aprendizagem">
+        </div>
+
+        <div class="field full">
+          <label>Interessado</label>
+          <div style="display:flex;gap:7px;align-items:stretch">
+            <select id="fInteressado" style="flex:1;min-width:0" onchange="selecionarInteressado()">
+              <option value="">— Selecione o interessado —</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="adicionarInteressado()" title="Adicionar nome à lista">
+              <i class="fa-solid fa-user-plus"></i><span class="hide-mobile"> Adicionar nome</span>
+            </button>
+          </div>
+          <div class="help" style="margin-top:4px">Se o nome não estiver na lista, use <strong>Adicionar nome</strong>. O novo nome ficará disponível para os próximos processos.</div>
+        </div>
+
+        <div class="field destaque full">
+          <label>⚠️ Pendência (define o próximo passo) <span class="req">*</span></label>
+          <select id="fPendencia">
+            <option value="">— Selecione —</option>
+            <option>Falta Documentação e Ciência da Chefia</option>
+            <option>Falta Documentação e Ciência do Interessado</option>
+            <option>Falta Ciência do Interessado</option>
+            <option>Falta Ciência da Chefia</option>
+            <option>Falta Documentação: Relatório, Formulário ou Ata</option>
+            <option>Para encaminhar</option>
+            <option>Processo Comum em andamento</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Situação</label>
+          <select id="fSituacao">
+            <option>Em andamento</option>
+            <option>Para encaminhar</option>
+            <option>Concluir após ciência do Interessado</option>
+            <option>Concluir após ciência da Chefia</option>
+            <option>Concluído</option>
+            <option>Arquivado</option>
+          </select>
+        </div>
+
+        <div class="field destaque">
+          <label>Unidade que deve ser encaminhada (sigla UFF)</label>
+          <select id="fUnidadeEnc">
+            <option value="">— Selecione a unidade de destino —</option>
+          </select>
+          <div class="hint">Selecione a unidade da UFF para a qual o processo deverá ser encaminhado.</div>
+        </div>
+
+        <div class="field">
+          <label>Unidade de origem (perfil)</label>
+          <input id="fUnidadeOrigem" list="listaUnidades" placeholder="Ex.: SSN" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label>Link do documento SEI</label>
+          <input id="fLinkDocumento" type="url" placeholder="https://sei.uff.br/…">
+        </div>
+
+        <div class="field full">
+          <label>Observações</label>
+          <textarea id="fObservacoes" placeholder="Anotações…"></textarea>
+        </div>
+
+        <div class="full" style="display:flex;gap:20px;flex-wrap:wrap;padding-top:4px">
+          <label class="check-row"><input type="checkbox" id="fCienciaChefia"><span class="check-box"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.5 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ciência da chefia</label>
+          <label class="check-row"><input type="checkbox" id="fCienciaInteressado"><span class="check-box"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.5 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ciência do interessado</label>
+          <label class="check-row"><input type="checkbox" id="fVistoSSN"><span class="check-box gold"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.5 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Visto na SSN</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('modalFormulario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFormulario()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Andamento -->
+<div class="overlay" id="modalAndamento" role="dialog">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-arrows-rotate"></i> Colar andamento</h3>
+      <button class="modal-close" onclick="fecharModal('modalAndamento')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:18px">
+        <div id="andamentoInfo" style="margin-bottom:12px;font-size:12.5px;color:var(--ink-2);padding:10px 12px;background:var(--paper-2);border-left:3px solid var(--gold);border-radius:6px"></div>
+        <p class="help">Cole a tabela de andamento ou use um modelo abaixo.</p>
+        <div class="templates">
+          <button class="template-btn" onclick="aplicarTemplate('recebido')">Processo recebido na unidade</button>
+          <button class="template-btn" onclick="aplicarTemplate('correspondencia')">Envio de correspondência eletrônica</button>
+          <button class="template-btn" onclick="aplicarTemplate('aguardando')">Aguardando manifestação</button>
+          <button class="template-btn" onclick="aplicarTemplate('analise')">Encaminhado para análise</button>
+          <button class="template-btn" onclick="aplicarTemplate('concluido')">Processo concluído</button>
+        </div>
+        <textarea class="paste-area" id="textoAndamento" style="min-height:140px" placeholder="Data/Hora	Unidade	Usuário	Descrição"></textarea>
+        <input type="hidden" id="andamentoId">
+        <div id="previewAndamento"></div>
+        <div id="deteccaoRetorno" style="display:none;margin-top:10px;padding:10px 12px;background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:6px;font-size:12.5px;color:var(--gold-2);font-weight:600"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('modalAndamento')">Cancelar</button>
+      <button class="btn btn-outline" onclick="previsualizarAndamento()"><i class="fa-regular fa-eye"></i> Pré-visualizar</button>
+      <button class="btn btn-primary" onclick="confirmarAndamento()"><i class="fa-solid fa-check"></i> Anexar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalhe -->
+<div class="overlay" id="modalDetalhe" role="dialog">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-folder-open"></i> <span id="tituloDetalhe">Detalhes</span></h3>
+      <button class="modal-close" onclick="fecharModal('modalDetalhe')">&times;</button>
+    </div>
+    <div class="modal-body" id="corpoDetalhe"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('modalDetalhe')">Fechar</button>
+      <button class="btn btn-primary" id="btnDetalheAndamento"><i class="fa-solid fa-arrows-rotate"></i> Colar andamento</button>
+      <button class="btn btn-gold" id="btnDetalheEncaminhar"><i class="fa-solid fa-paper-plane"></i> Encaminhar</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="listaUnidades"></datalist>
+
+<script>
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const LS_KEY = 'sei_dashboard_v7';
+const HOJE = new Date().toISOString().slice(0,10);
+const UNIDADE_PRINCIPAL = 'SSN';
+const TEM_REMOTO = typeof google !== 'undefined' && google.script && google.script.run;
+
+const UNIDADES_UFF = [
+  'SSN','SGS','CPROT/AD','DACQ/CPD','PROGEPE','PROGRAD','PROAD','PROPLAN',
+  'GAR','RET','SGCS/GAR','OUV/GAR','EDUFF/GAR','SCS',
+  'CPD/GEPE','CPTA/GEPE','DAP/GEPE','CASQ/GEPE','SA/GEPE','SAA/GEPE',
+  'DAC/CRL','DBE/CRL','DDV/CRL','CCPP/DAP','DPA/CCPP','DPAP/CCPP',
+  'DGLD/CPD','DGD/CPTA','DGL/CPTA','CRL/DAP','SAG/DAP',
+  'DPS/CASQ','DAS/CASQ','DPVS/CASQ',
+  'COF/GRAD','SA/GRAD','DAE/GRAD','CAEG/GRAD','COSEAC','CEAD/GRAD',
+  'DA/COSEAC','DO/COSEAC','DI/COSEAC',
+  'CAD/GAR','SADM/CAD','SAPT/CAD',
+  'CCI/SCS','CCS/SCS','DRI/CCI','DAI/CCI','DCI/CCS','DMS/CCS','SA/SCS',
+  'DSS/CAS','CGME/AES','DAO/CGME',
+  'DPD/CAEG','DAV/CAEG','DAC/CAEG','DAFP/CAEG',
+  'DPD/CGDA','DPR/CPP','DMO/CPP','DES/CPP','SA/DES',
+  'SCCD/DAE','SRAD/DAE','SA/DAE','SAA/DAE','DCCD/DAE','SRDI/DCCD','DRAD/DAE','SRDS/DRAD',
+  'COLUNI','EEGP/GEPE','GAF/GEPE','GPD/GEPE','GPF/GEPE',
+  'CT/SCS','CTV/SCS',
+  'PRG','PROPPI','PROEX','PROPP','PROPET','PROAES',
+  'HUAP','HU','DIG/HU','DAC/HU','SADIG/HU','SADME/HU','DME/HU',
+  'ESS','ICHF','ICHS','ICM','IB','IQ','IF','IM','IGEO','ILE',
+  'CEART','CCS','CCH','CT','EG','EDUFF'
+];
+
+const INTERESSADOS = [
+  "ADRIANA RAMOS",
+  "ADRIANA SOARES DUTRA",
+  "ADRIANYCE ANGELICA SILVA DE SOUSA",
+  "ANA CRISTINA OLIVEIRA DE OLIVEIRA",
+  "ANA LIVIA ADRIANO",
+  "ANA PAULA ORNELLAS MAURIEL",
+  "ANDRE AUGUSTO PEREIRA BRANDAO",
+  "ANDREA ARAUJO DO VALE",
+  "ANGELA MAGALHAES VASCONCELOS",
+  "ANTONIO CESAR PIMENTEL CALDEIRA",
+  "AUREA CRISTINA SANTOS DIAS",
+  "CAMILA CARDUZ ROCHA",
+  "DOUGLAS RIBEIRO BARBOZA",
+  "EBE CAMPINHA DOS SANTOS",
+  "EBLIN JOSEPH FARAGE",
+  "ELIANE MARTINS DE SOUZA GUIMARAES",
+  "EMILIE FAEDO DELLA GIUSTINA",
+  "FABIO DO NASCIMENTO SIMAS",
+  "FRANCINE HELFREICH COUTINHO DOS SANTOS",
+  "FRANCISCO HENRIQUE DA COSTA ROZENDO",
+  "GLEYCE FIGUEIREDO DE LIMA",
+  "GUSTAVO FRANCA GOMES",
+  "IVAN DUCATTI",
+  "JACQUELINE ALINE BOTELHO LIMA BARBOZA",
+  "JANAINA ALBUQUERQUE DE CAMARGO",
+  "JAVIER BLANK",
+  "JOAO BOSCO HORA GOIS",
+  "JULIA APARECIDA SOARES DE PAULA",
+  "JULIANO ZANCANELO REZENDE",
+  "JUSSARA FRANCISCA DE ASSIS DOS SANTOS",
+  "KATIA REGINA DE SOUZA LIMA",
+  "LARISSA DAHMER PEREIRA",
+  "LENAURA DE VASCONCELOS COSTA LOBATO",
+  "LETICIA BATISTA DA SILVA",
+  "LUCI FARIA PINHEIRO",
+  "LUCIA MARIA DA SILVA SOARES",
+  "LUCILIA CARVALHO DA SILVA",
+  "LUIZ MARCOS DE LIMA JORGE",
+  "LUZIA HELENA GALAXE DE LIMA TAVARES",
+  "MARCO MARQUES PESTANA DE AGUIAR GUEDES",
+  "MARIA CRISTINA PAULO RODRIGUES",
+  "MONICA DE CASTRO MAIA SENNA",
+  "PAULA DOS SANTOS KROPF",
+  "PRISCILA KEIKO COSSUAL SAKURADA",
+  "ROBSON ROBERTO DA SILVA",
+  "RODRIGO SILVA LIMA",
+  "SANDRA REGINA VAZ DA SILVA",
+  "SULAMITA BEZERRA DE LIMA",
+  "TATHIANA MEYRE DA SILVA GOMES",
+  "TATIANA DAHMER PEREIRA",
+  "TATIANA RANGEL REIS",
+  "VALERIA ROSA BICUDO",
+  "ANA CAROLINA BRANDAO VAZQUEZ",
+  "ETHIENE DA PURIFICAÇÃO DOS ANJOS SANTOS",
+  "LUIZ ANTONIO VALENTE FILHO",
+  "PATRICIA QUARESMA MARQUES SOARES"
+];
+const INTERESSADOS_MAP = new Set(INTERESSADOS);
+
+const PENDENCIAS = [
+  {id:'Falta Documentação e Ciência da Chefia',    cls:'p1', cor:'#822727'},
+  {id:'Falta Documentação e Ciência do Interessado',cls:'p2', cor:'#7a3b0a'},
+  {id:'Falta Ciência do Interessado',              cls:'p3', cor:'#7c5b0d'},
+  {id:'Falta Ciência da Chefia',                   cls:'p4', cor:'#1c4d6e'},
+  {id:'Falta Documentação: Relatório, Formulário ou Ata', cls:'p5', cor:'#7c3d0a'},
+  {id:'Para encaminhar',                           cls:'p6', cor:'#1e4d24'},
+  {id:'Processo Comum em andamento',               cls:'p7', cor:'#2f2f7c'}
+];
+const PEND_MAP = Object.fromEntries(PENDENCIAS.map(p=>[p.id,p]));
+
+let processos = [
+  {id:1,numero:"23069.170101/2026-03",assunto:"Pessoal: Progressão funcional de docente",interessado:"Ivan Ducati",
+   dataEntrada:"2026-08-07",unidade:"SSN",usuario:"***650178**",descricao:"Processo recebido na unidade",
+   situacao:"Para encaminhar",pendencia:"Falta Ciência da Chefia",unidadeEncaminhar:"Coordenação de Pessoal",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:true,cienciaChefia:false,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-08-07",desc:"Processo recebido na unidade (SSN)",autor:"***650178**"}]},
+  {id:2,numero:"23069.170368/2025-10",assunto:"Pessoal: Afastamento de Docente no País",interessado:"Rodrigo Silva Lima",
+   dataEntrada:"2026-08-06",unidade:"SSN",usuario:"***739207**",descricao:"Processo recebido na unidade",
+   situacao:"Para encaminhar",pendencia:"Falta Documentação: Relatório, Formulário ou Ata",unidadeEncaminhar:"DACQ/CPD",
+   unidadeOrigem:"SSN",linkDocumento:"",
+   vistoSSN:true,cienciaChefia:false,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-08-06",desc:"Processo recebido na unidade (SSN)",autor:"***739207**"}]},
+  {id:3,numero:"23069.160615/2026-42",assunto:"Pessoal: Licença para Capacitação - Docente",interessado:"Eliane Martins de Souza Guimarães",
+   dataEntrada:"2026-07-07",unidade:"SSN",usuario:"***153248**",descricao:"Envio de correspondência eletrônica",
+   situacao:"Em andamento",pendencia:"Falta Ciência do Interessado",unidadeEncaminhar:"CPROT/AD",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:true,cienciaChefia:true,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[
+     {data:"2026-07-07",desc:"Processo recebido na unidade (SSN)",autor:"***153248**"},
+     {data:"2026-09-10",desc:"Envio de correspondência eletrônica (SSN)",autor:"***153248**"}
+   ]},
+  {id:4,numero:"23069.161173/2026-51",assunto:"Pessoal: Licença para Capacitação - Docente",interessado:"Luci Faria Pinheiro",
+   dataEntrada:"2026-07-31",unidade:"SSN",usuario:"***747977**",descricao:"Processo recebido na unidade",
+   situacao:"Em andamento",pendencia:"Falta Documentação e Ciência da Chefia",unidadeEncaminhar:"",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:false,cienciaChefia:false,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-07-31",desc:"Processo recebido na unidade (SSN)",autor:"***747977**"}]},
+  {id:5,numero:"23069.162317/2026-97",assunto:"Pessoal: Afastamento de Docente no País",interessado:"Maria Cristina Paulo Rodrigues",
+   dataEntrada:"2026-07-29",unidade:"SSN",usuario:"***747977**",descricao:"Processo recebido na unidade",
+   situacao:"Em andamento",pendencia:"Falta Documentação e Ciência do Interessado",unidadeEncaminhar:"CPROT/AD",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:true,cienciaChefia:false,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-07-29",desc:"Processo recebido na unidade (SSN)",autor:"***747977**"}]},
+  {id:6,numero:"23069.182054/2026-32",assunto:"Graduação: Regime Excepcional de Aprendizagem",interessado:"MARIA JULIA MENDES FERREIRA",
+   dataEntrada:"2026-09-29",unidade:"SSN",usuario:"***747977**",descricao:"Processo recebido na unidade",
+   situacao:"Em andamento",pendencia:"Para encaminhar",unidadeEncaminhar:"PROGRAD",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:true,cienciaChefia:true,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-09-29",desc:"Processo recebido na unidade (SSN)",autor:"***747977**"}]},
+  {id:7,numero:"23069.178403/2026-11",assunto:"Graduação: Regime Excepcional de Aprendizagem",interessado:"BRUNNA CANTELMO PEREIRA DA SILVA",
+   dataEntrada:"2026-09-20",unidade:"SSN",usuario:"***747977**",descricao:"Processo recebido na unidade",
+   situacao:"Em andamento",pendencia:"Falta Ciência do Interessado",unidadeEncaminhar:"PROGRAD",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:false,cienciaChefia:true,cienciaInteressado:false,
+   encaminhado:false,dataEncaminhamento:"",observacoes:"",
+   historico:[{data:"2026-09-20",desc:"Processo recebido na unidade (SSN)",autor:"***747977**"}]},
+  {id:8,numero:"23069.168842/2026-16",assunto:"Pessoal: Vacância por exoneração de cargo público",interessado:"Maria Cristina Fonseca Gramling",
+   dataEntrada:"2026-08-15",unidade:"SSN",usuario:"***372608**",descricao:"Encaminhado para DRH",
+   situacao:"Concluído",pendencia:"",unidadeEncaminhar:"DACQ/CPD",
+   unidadeOrigem:"SSN",linkDocumento:"",vistoSSN:true,cienciaChefia:true,cienciaInteressado:false,
+   encaminhado:true,dataEncaminhamento:"2026-08-30",observacoes:"",
+   historico:[
+     {data:"2026-08-15",desc:"Processo recebido na unidade (SSN)",autor:"***372608**"},
+     {data:"2026-08-30",desc:"Encaminhado para DACQ/CPD",autor:"Fabio Simas"}
+   ]}
+];
+let proximoId = 9;
+let filtroPendencia = null;
+let selecionados = new Set();
+let viewAtual = 'tabela';
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function diasDesde(d){ if(!d)return 0; const x=new Date(d); if(isNaN(x))return 0; return Math.max(0,Math.floor((new Date()-x)/86400000)); }
+function fmtData(d){ if(!d)return'—'; const x=new Date(d+'T12:00:00'); if(isNaN(x))return d; return x.toLocaleDateString('pt-BR'); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s??''; return d.innerHTML; }
+function hojeISO(){ return new Date().toISOString().slice(0,10); }
+function agora(){ return new Date().toLocaleString('pt-BR'); }
+
+function ativos(){ return processos.filter(p=>!p.encaminhado); }
+function encaminhados(){ return processos.filter(p=>p.encaminhado); }
+
+/* ============================================================
+   CONSOLIDAÇÃO DE PROCESSOS DUPLICADOS
+   Mantém na interface somente a versão mais recente.
+   Não apaga registros da planilha nem elimina o histórico.
+   ============================================================ */
+function chaveProcesso(numero){
+  return String(numero||'').replace(/\s+/g,'').trim().toUpperCase();
+}
+function dataHistoricoMaisRecente(p){
+  const hist = Array.isArray(p?.historico) ? p.historico : [];
+  const datas = hist.map(h=>String(h?.data||'').slice(0,10)).filter(Boolean);
+  const candidatas = [
+    p?.dataEntrada,
+    p?.dataEncaminhamento,
+    ...datas
+  ].filter(Boolean);
+  if(!candidatas.length) return 0;
+  return Math.max(...candidatas.map(d=>{
+    const t = new Date(String(d).slice(0,10)+'T12:00:00').getTime();
+    return Number.isFinite(t) ? t : 0;
+  }));
+}
+function consolidarProcessos(lista){
+  if(!Array.isArray(lista)) return [];
+  const grupos = new Map();
+
+  lista.forEach(p=>{
+    const chave = chaveProcesso(p.numero);
+    if(!chave) return;
+    if(!grupos.has(chave)) grupos.set(chave, []);
+    grupos.get(chave).push(p);
+  });
+
+  const resultado = [];
+  grupos.forEach(grupo=>{
+    grupo.sort((a,b)=>dataHistoricoMaisRecente(b)-dataHistoricoMaisRecente(a));
+    const maisRecente = grupo[0];
+    const todosHistoricos = [];
+    const seenHist = new Set();
+
+    grupo.forEach(item=>{
+      (Array.isArray(item.historico)?item.historico:[]).forEach(h=>{
+        const key = `${h.data||''}|${h.desc||''}|${h.autor||''}`;
+        if(!seenHist.has(key)){
+          seenHist.add(key);
+          todosHistoricos.push({...h});
+        }
+      });
+    });
+
+    // Em caso de campos vazios na versão mais recente, preserva informação
+    // existente nas versões anteriores, sem substituir valores mais novos.
+    const consolidado = {...maisRecente};
+    grupo.slice(1).forEach(antigo=>{
+      ['assunto','interessado','unidade','usuario','descricao','pendencia',
+       'unidadeEncaminhar','linkDocumento','unidadeOrigem','observacoes',
+       'dataEntrada','dataEncaminhamento'].forEach(c=>{
+        if((consolidado[c]===undefined || consolidado[c]===null || consolidado[c]==='') && antigo[c]) {
+          consolidado[c] = antigo[c];
+        }
+      });
+    });
+
+    consolidado.historico = todosHistoricos.sort((a,b)=>{
+      const ta = new Date(String(a.data||'').slice(0,10)+'T12:00:00').getTime() || 0;
+      const tb = new Date(String(b.data||'').slice(0,10)+'T12:00:00').getTime() || 0;
+      return ta-b;
+    });
+    consolidado._duplicatasOcultas = Math.max(0, grupo.length-1);
+    consolidado._versoesEncontradas = grupo.length;
+    resultado.push(consolidado);
+  });
+
+  return resultado.sort((a,b)=>dataHistoricoMaisRecente(b)-dataHistoricoMaisRecente(a));
+}
+function normalizarProcessosDaTela(){
+  processos = consolidarProcessos(processos);
+  proximoId = Math.max(0,...processos.map(p=>Number(p.id)||0))+1;
+}
+function historicoGlobal(){
+  const arr = [];
+  processos.forEach(p => (p.historico||[]).forEach(h => arr.push({...h, numero:p.numero, interessado:p.interessado})));
+  return arr.sort((a,b)=>new Date(b.data)-new Date(a.data));
+}
+function classeLinha(p){
+  if(p.encaminhado) return 'encaminhado';
+  const d = diasDesde(p.dataEntrada);
+  if(d > 45) return 'critico';
+  if(p.pendencia && !p.cienciaChefia && !p.cienciaInteressado) return 'urgente';
+  if(d > 30) return 'urgente';
+  return '';
+}
+
+/* ============================================================
+   MÁSCARA DO NÚMERO SEI
+   ============================================================ */
+function aplicarMascaraSEI(input){
+  let v = input.value.replace(/\D/g, '');
+  if(v.length > 5)  v = v.replace(/^(\d{5})(\d)/, '$1.$2');
+  if(v.length > 11) v = v.replace(/^(\d{5}\.\d{6})(\d)/, '$1/$2');
+  if(v.length > 15) v = v.replace(/^(\d{5}\.\d{6}\/\d{4})(\d)/, '$1-$2');
+  if(v.length > 20) v = v.slice(0, 20);
+  input.value = v;
+}
+
+/* ============================================================
+   DATALIST DE UNIDADES
+   ============================================================ */
+function popularUnidades(){
+  const dl = document.getElementById('listaUnidades');
+  if(!dl) return;
+  // Fallback local imediato
+  dl.innerHTML = UNIDADES_UFF.map(u => `<option value="${esc(u)}">`).join('');
+  // Sincronizar com o servidor se possível (opcional)
+  if(TEM_REMOTO){
+    google.script.run.withSuccessHandler(cfg => {
+      if(cfg && Array.isArray(cfg.unidades)){
+        const lista = [...new Set([...UNIDADES_UFF, ...cfg.unidades])].sort();
+        dl.innerHTML = lista.map(u => `<option value="${esc(u)}">`).join('');
+      }
+    }).withFailureHandler(()=>{}).getConfig();
+  }
+}
+
+/* ============================================================
+   PERSISTÊNCIA
+   ============================================================ */
+function salvarLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({processos,proximoId,atualizadoEm:new Date().toISOString()})); }catch(e){} }
+function carregarLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(d.processos && Array.isArray(d.processos)){
+      processos = consolidarProcessos(d.processos);
+      proximoId = d.proximoId || (Math.max(0,...processos.map(p=>p.id||0)) + 1);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ============================================================
+   SINCRONIZAÇÃO
+   ============================================================ */
+function sincronizar(){
+  if(TEM_REMOTO){
+    google.script.run.withSuccessHandler(d => {
+      if(Array.isArray(d)){
+        const mapaLocal = {}; processos.forEach(p => mapaLocal[p.numero] = p);
+        processos = d.map(r => ({
+          id: (mapaLocal[r.numero] && mapaLocal[r.numero].id) || proximoId++,
+          ...r
+        }));
+        normalizarProcessosDaTela();
+        renderizarTudo();
+        toast('✅ Dados sincronizados com a planilha.');
+      }
+    }).withFailureHandler(err => alert('Erro ao sincronizar: '+err)).listarProcessos();
+  } else {
+    toast('Modo local: no Apps Script isto chama listarProcessos().');
+  }
+}
+function pushRemoto(fn, args, cb){
+  if(!TEM_REMOTO) return;
+
+  const runner = google.script.run
+    .withSuccessHandler(r => {
+      if(typeof cb === 'function') cb(r);
+    })
+    .withFailureHandler(e => {
+      console.error('Apps Script:', e);
+      toast('❌ Erro ao salvar no Apps Script: ' + (e && e.message ? e.message : e));
+    });
+
+  // A API google.script.run é um proxy. Chamamos os métodos explicitamente
+  // para evitar problemas de resolução dinâmica em alguns ambientes.
+  try {
+    switch(fn){
+      case 'atualizarCampo': return runner.atualizarCampo.apply(runner, args || []);
+      case 'marcarEncaminhado': return runner.marcarEncaminhado.apply(runner, args || []);
+      case 'reativarProcesso': return runner.reativarProcesso.apply(runner, args || []);
+      case 'registrarAndamento': return runner.registrarAndamento.apply(runner, args || []);
+      case 'salvarProcessosEmLote': return runner.salvarProcessosEmLote.apply(runner, args || []);
+      case 'criarRascunhoResumoSemanal': return runner.criarRascunhoResumoSemanal.apply(runner, args || []);
+      default:
+        console.error('Função remota não permitida:', fn);
+    }
+  } catch(e) {
+    console.error('Falha ao chamar função remota:', fn, e);
+    toast('❌ Falha na comunicação com o Apps Script.');
+  }
+}
+function toast(msg){
+  const el = document.createElement('div');
+  el.textContent = msg;
+  el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--brand);color:#f6efe2;padding:12px 20px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:200;font-weight:600;font-size:13px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderizarTudo(){
+  normalizarProcessosDaTela();
+  renderizarSubbar(); renderizarKPIs(); renderizarListaPendencias();
+  renderizarTabela(); renderizarEncaminhados(); renderizarInteressados();
+  renderizarHistoricoGlobal(); renderizarGrafico(); renderizarContadores();
+  renderizarUnidades(); renderizarBulkBar(); salvarLocal();
+}
+function renderizarSubbar(){
+  document.getElementById('metaData').textContent = new Date().toLocaleDateString('pt-BR');
+  const enc = encaminhados().length, tot = processos.length;
+  document.getElementById('metaAtivos').textContent = `${ativos().length} / ${tot}`;
+  document.getElementById('metaSync').textContent = agora();
+  document.getElementById('footerSync').textContent = agora();
+  const pct = tot ? Math.round(enc/tot*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+function renderizarKPIs(){
+  const at = ativos();
+  const semSSN = at.filter(p=>!p.vistoSSN).length;
+  const criticos = at.filter(p=>diasDesde(p.dataEntrada)>45).length;
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi" onclick="filtrarPendencia(null)">
+      <div class="kpi-row"><div class="kpi-icon"><i class="fa-solid fa-inbox"></i></div>
+        <div><div class="kpi-label">Ativos</div><div class="kpi-value">${at.length}</div></div></div>
+    </div>
+    <div class="kpi warn" onclick="filtrarPendencia('Falta Ciência da Chefia')">
+      <div class="kpi-row"><div class="kpi-icon"><i class="fa-solid fa-user-tie"></i></div>
+        <div><div class="kpi-label">Falta Ciência Chefia</div><div class="kpi-value">${at.filter(p=>p.pendencia==='Falta Ciência da Chefia').length}</div></div></div>
+    </div>
+    <div class="kpi gold" onclick="filtrarPendencia('Falta Ciência do Interessado')">
+      <div class="kpi-row"><div class="kpi-icon"><i class="fa-solid fa-user-clock"></i></div>
+        <div><div class="kpi-label">Falta Ciência Interessado</div><div class="kpi-value">${at.filter(p=>p.pendencia==='Falta Ciência do Interessado').length}</div></div></div>
+    </div>
+    <div class="kpi danger" onclick="filtrarPendencia('__criticos')">
+      <div class="kpi-row"><div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+        <div><div class="kpi-label">45+ dias</div><div class="kpi-value">${criticos}</div></div></div>
+    </div>
+    <div class="kpi info" onclick="filtrarPendencia('__sem_ssn')">
+      <div class="kpi-row"><div class="kpi-icon"><i class="fa-solid fa-stamp"></i></div>
+        <div><div class="kpi-label">Sem Visto SSN</div><div class="kpi-value">${semSSN}</div></div></div>
+    </div>
+  `;
+}
+function renderizarListaPendencias(){
+  const at = ativos();
+  const porPend = {};
+  at.forEach(p => { const k = p.pendencia || '(sem pendência)'; porPend[k]=(porPend[k]||0)+1; });
+  document.getElementById('pendTotal').textContent = at.length;
+  document.getElementById('pendList').innerHTML = PENDENCIAS.map(p => {
+    const n = porPend[p.id]||0;
+    const ativo = filtroPendencia === p.id ? 'active' : '';
+    return `<li class="pend-item ${ativo}" onclick="filtrarPendencia('${p.id.replace(/'/g,"\\'")}')">
+      <span class="dot" style="background:${p.cor}"></span>
+      <span class="lbl" title="${esc(p.id)}">${esc(p.id)}</span>
+      <span class="n">${n}</span></li>`;
+  }).join('');
+}
+function filtrarPendencia(p){
+  if(['__criticos','__sem_ssn'].includes(p)) filtroPendencia = p;
+  else filtroPendencia = (filtroPendencia === p) ? null : p;
+  if(viewAtual !== 'tabela'){ const n=document.querySelector('.nav-item[data-view="tabela"]'); if(n) mudarView(n); }
+  renderizarListaPendencias(); renderizarTabela();
+}
+function limparFiltros(){
+  filtroPendencia = null;
+  document.getElementById('buscaInput').value = '';
+  renderizarListaPendencias(); renderizarTabela();
+}
+function filtrarLista(){
+  let lista = [...ativos()];
+  const t = norm(document.getElementById('buscaInput').value||'');
+  if(t){
+    lista = lista.filter(p =>
+      norm(p.numero).includes(t) || norm(p.assunto).includes(t) ||
+      norm(p.interessado).includes(t) || norm(p.unidadeEncaminhar).includes(t) ||
+      norm(p.pendencia).includes(t)
+    );
+  }
+  if(filtroPendencia === '__criticos') lista = lista.filter(p=>diasDesde(p.dataEntrada)>45);
+  else if(filtroPendencia === '__sem_ssn') lista = lista.filter(p=>!p.vistoSSN);
+  else if(filtroPendencia) lista = lista.filter(p=>p.pendencia===filtroPendencia);
+
+  return lista.sort((a,b)=>new Date(b.dataEntrada)-new Date(a.dataEntrada));
+}
+function renderizarTabela(){
+  const lista = filtrarLista();
+  const tbody = document.getElementById('corpoTabela');
+  const vazio = document.getElementById('vazioTabela');
+  document.getElementById('subTabela').textContent = `${lista.length} processo(s) · mais recentes primeiro`;
+  if(!lista.length){ tbody.innerHTML=''; vazio.style.display='block'; return; }
+  vazio.style.display='none';
+  tbody.innerHTML = lista.map(p => {
+    const d = diasDesde(p.dataEntrada);
+    const cls = classeLinha(p);
+    const sel = selecionados.has(p.id) ? 'sel' : '';
+    const clip = p.linkDocumento ? `<a href="${esc(p.linkDocumento)}" target="_blank" class="link-clip" title="Abrir documento SEI"><i class="fa-solid fa-paperclip"></i></a>` : '';
+    return `<tr class="${cls} ${sel}">
+      <td><input type="checkbox" ${selecionados.has(p.id)?'checked':''} onchange="toggleSel(${p.id}, this)"></td>
+      <td class="c-numero">
+        <span class="cell-num" onclick="verDetalhe(${p.id})">${esc(p.numero)}</span>${p._duplicatasOcultas?`<span title="${p._duplicatasOcultas} versão(ões) antiga(s) ocultada(s)" style="margin-left:6px;color:var(--gold-2);font-size:10px"><i class="fa-solid fa-layer-group"></i> ${p._duplicatasOcultas}</span>`:''}${clip}
+        <div class="cell-sub">há ${d}d · ${fmtData(p.dataEntrada)}${p.unidade?' · '+esc(p.unidade):''}</div>
+      </td>
+      <td class="c-tipo">${esc(p.assunto)}</td>
+      <td class="c-interessado" title="${esc(p.interessado)}">${esc(p.interessado)}</td>
+      <td class="c-pend">${pendBadge(p.pendencia)}</td>
+      <td>${sitBadge(p.situacao)}</td>
+      <td>${chipsCiencia(p)}</td>
+      <td class="c-acoes">
+        <button class="btn btn-outline btn-sm" onclick="editarProcesso(${p.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+        <button class="btn btn-outline btn-sm" onclick="abrirAndamento(${p.id})" title="Colar andamento"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <button class="btn btn-outline btn-sm" onclick="verDetalhe(${p.id})" title="Detalhes"><i class="fa-regular fa-eye"></i></button>
+        <button class="btn btn-gold btn-sm" onclick="encaminhar(${p.id})" title="Encaminhar"><i class="fa-solid fa-paper-plane"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function renderizarEncaminhados(){
+  const lista = encaminhados().sort((a,b)=>new Date(b.dataEncaminhamento)-new Date(a.dataEncaminhamento));
+  const tbody = document.getElementById('corpoEncaminhados');
+  if(!tbody) return;
+  if(!lista.length){ tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-paper-plane"></i>Nenhum processo encaminhado.</div></td></tr>'; return; }
+  tbody.innerHTML = lista.map(p => `
+    <tr>
+      <td class="c-numero"><span class="cell-num" onclick="verDetalhe(${p.id})">${esc(p.numero)}</span></td>
+      <td class="c-tipo">${esc(p.assunto)}</td>
+      <td class="c-interessado" title="${esc(p.interessado)}">${esc(p.interessado)}</td>
+      <td>${esc(p.unidadeEncaminhar||'—')}</td>
+      <td class="cell-center">${fmtData(p.dataEncaminhamento)}</td>
+      <td class="c-acoes">
+        <button class="btn btn-outline btn-sm" onclick="verDetalhe(${p.id})" title="Detalhes"><i class="fa-regular fa-eye"></i></button>
+        <button class="btn btn-outline btn-sm" onclick="reativar(${p.id})" title="Reativar"><i class="fa-solid fa-rotate-left"></i></button>
+      </td>
+    </tr>`).join('');
+}
+function renderizarInteressados(){
+  const mapa = {};
+  ativos().forEach(p => { const k = p.interessado || '(sem interessado)'; (mapa[k]=mapa[k]||[]).push(p); });
+  const grid = document.getElementById('gridInteressados');
+  const entries = Object.entries(mapa).sort((a,b)=>b[1].length-a[1].length);
+  if(!entries.length){ grid.innerHTML='<div class="empty-state">Sem dados.</div>'; return; }
+  grid.innerHTML = entries.map(([nome, procs]) => `
+    <div class="interessado-card">
+      <h4><i class="fa-solid fa-user" style="color:var(--gold)"></i> ${esc(nome)}
+        <span style="margin-left:auto;background:${procs.length>1?'var(--gold)':'var(--paper-2)'};color:${procs.length>1?'var(--brand-2)':'var(--ink-2)'};padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600">${procs.length}</span>
+      </h4>
+      ${procs.map(p => `
+        <div class="proc-item">
+          <span class="num" onclick="verDetalhe(${p.id})">${esc(p.numero)}</span>
+          <div class="assunto">${esc(p.assunto)}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap">
+            ${pendBadge(p.pendencia)}
+            <span style="font-size:11px;color:var(--ink-3)">${diasDesde(p.dataEntrada)}d</span>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+function renderizarHistoricoGlobal(){
+  const arr = historicoGlobal().slice(0,80);
+  const ul = document.getElementById('timelineGlobal');
+  if(!arr.length){ ul.innerHTML='<li style="color:var(--ink-3)">Nenhuma movimentação.</li>'; return; }
+  ul.innerHTML = arr.map(h => `
+    <li><div class="tl-date">${fmtData(h.data)}</div>
+    <div class="tl-desc">${esc(h.desc)} <span style="color:var(--ink-3)">— ${esc(h.numero)}</span></div>
+    <div class="tl-author">por ${esc(h.autor)}</div></li>`).join('');
+}
+function renderizarGrafico(){
+  const semanas = [];
+  const hoje = new Date();
+  for(let i=7;i>=0;i--){
+    const ini = new Date(hoje); ini.setDate(hoje.getDate() - i*7 - 6); ini.setHours(0,0,0,0);
+    const fim = new Date(hoje); fim.setDate(hoje.getDate() - i*7); fim.setHours(23,59,59,999);
+    semanas.push({
+      ini: ini.getTime(), fim: fim.getTime(),
+      label: `${String(ini.getDate()).padStart(2,'0')}/${String(ini.getMonth()+1).padStart(2,'0')}`,
+      entradas:0, saidas:0
+    });
+  }
+  processos.forEach(p => {
+    if(p.dataEntrada){
+      const t = new Date(p.dataEntrada).getTime();
+      const s = semanas.find(s => t>=s.ini && t<=s.fim);
+      if(s) s.entradas++;
+    }
+    if(p.dataEncaminhamento){
+      const t = new Date(p.dataEncaminhamento).getTime();
+      const s = semanas.find(s => t>=s.ini && t<=s.fim);
+      if(s) s.saidas++;
+    }
+  });
+  const W = 900, H = 260, PAD = { l:40, r:20, t:20, b:36 };
+  const innerW = W - PAD.l - PAD.r, innerH = H - PAD.t - PAD.b;
+  const max = Math.max(1, ...semanas.map(s => Math.max(s.entradas, s.saidas)));
+  const stepX = semanas.length > 1 ? innerW/(semanas.length-1) : innerW;
+  const x = i => PAD.l + i*stepX;
+  const y = v => PAD.t + innerH - (v/max)*innerH;
+  const pathEntradas = semanas.map((s,i)=>`${i?'L':'M'} ${x(i)} ${y(s.entradas)}`).join(' ');
+  const pathSaidas   = semanas.map((s,i)=>`${i?'L':'M'} ${x(i)} ${y(s.saidas)}`).join(' ');
+  document.getElementById('grafico').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      ${[0, .25, .5, .75, 1].map(f => {
+        const yy = PAD.t + innerH*(1-f);
+        return `<line x1="${PAD.l}" x2="${W-PAD.r}" y1="${yy}" y2="${yy}" stroke="var(--line-1)" stroke-width="1"/>
+                <text x="${PAD.l-8}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-family="ui-monospace,Menlo,monospace">${Math.round(max*f)}</text>`;
+      }).join('')}
+      <path d="${pathEntradas}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${pathSaidas}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${semanas.map((s,i)=>`
+        <circle cx="${x(i)}" cy="${y(s.entradas)}" r="4" fill="var(--brand)"/>
+        <circle cx="${x(i)}" cy="${y(s.saidas)}" r="4" fill="var(--gold)"/>
+        <text x="${x(i)}" y="${H-14}" text-anchor="middle" font-size="10" fill="var(--ink-3)">${s.label}</text>
+      `).join('')}
+    </svg>
+    <div class="legenda">
+      <div class="item"><span class="swatch" style="background:var(--brand)"></span> Entradas (${semanas.reduce((a,s)=>a+s.entradas,0)})</div>
+      <div class="item"><span class="swatch" style="background:var(--gold)"></span> Saídas / Encaminhamentos (${semanas.reduce((a,s)=>a+s.saidas,0)})</div>
+    </div>`;
+}
+function renderizarInteressados(atual=''){
+  const sel = document.getElementById('fInteressado');
+  if(!sel) return;
+  const atualNorm = String(atual||'').trim();
+  const nomes = [...new Set(INTERESSADOS.map(n=>String(n).trim()).filter(Boolean))];
+  if(atualNorm && !nomes.includes(atualNorm)) nomes.push(atualNorm);
+  nomes.sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  sel.innerHTML = '<option value="">— Selecione o interessado —</option>' +
+    nomes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(atualNorm) sel.value = atualNorm;
+}
+function selecionarInteressado(){
+  const sel = document.getElementById('fInteressado');
+  if(sel && sel.value === '__NOVO__') adicionarInteressado();
+}
+function adicionarInteressado(){
+  const nome = prompt('Digite o nome completo do interessado:');
+  if(nome === null) return;
+  const limpo = nome.replace(/\s+/g,' ').trim();
+  if(!limpo) return alert('Informe um nome válido.');
+  const existe = INTERESSADOS.some(n=>norm(n)===norm(limpo));
+  if(!existe) INTERESSADOS.push(limpo);
+  renderizarInteressados(limpo);
+  const sel = document.getElementById('fInteressado');
+  if(sel) sel.value = limpo;
+  toast(existe ? 'Nome selecionado.' : 'Nome adicionado à lista.');
+}
+
+function renderizarUnidades(){
+  const set = new Set(UNIDADES_UFF);
+  processos.forEach(p => {
+    if(p.unidadeOrigem) set.add(p.unidadeOrigem);
+    if(p.unidadeEncaminhar) set.add(p.unidadeEncaminhar);
+    if(p.unidade) set.add(p.unidade);
+  });
+  const lista = [...set].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+
+  // A antiga lista suspensa "Todas as unidades" saiu do topo.
+  // Agora as unidades são usadas no campo de encaminhamento do formulário.
+  const sel = document.getElementById('fUnidadeEnc');
+  if(sel){
+    const atual = sel.value;
+    sel.innerHTML = '<option value="">— Selecione a unidade de destino —</option>' +
+      lista.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+    if(atual && lista.includes(atual)) sel.value = atual;
+  }
+
+  // Mantém o datalist para o campo de unidade de origem.
+  const dl = document.getElementById('listaUnidades');
+  if(dl) dl.innerHTML = lista.map(u => `<option value="${esc(u)}">`).join('');
+}
+
+function renderizarContadores(){
+  document.getElementById('countAtivos').textContent = ativos().length;
+  document.getElementById('countEnc').textContent = encaminhados().length;
+  document.getElementById('countInteressados').textContent = new Set(ativos().map(p=>p.interessado)).size;
+}
+function renderizarBulkBar(){
+  document.getElementById('bulkCount').textContent = selecionados.size;
+  document.getElementById('bulkBar').classList.toggle('show', selecionados.size > 0);
+}
+function pendBadge(pend){
+  if(!pend) return '<span style="color:var(--ink-3);font-size:11.5px">—</span>';
+  const m = PEND_MAP[pend] || {cls:'p7'};
+  return `<span class="pend-badge ${m.cls}"><span class="dot"></span>${esc(pend)}</span>`;
+}
+function sitBadge(s){
+  const map = {
+    'Em andamento':'sit-andamento','Para encaminhar':'sit-encaminhar',
+    'Concluir após ciência do Interessado':'sit-ciencia-int',
+    'Concluir após ciência da Chefia':'sit-ciencia-chef',
+    'Concluído':'sit-andamento','Arquivado':'sit-andamento'
+  };
+  return `<span class="sit-badge ${map[s]||'sit-andamento'}">${esc(s)}</span>`;
+}
+function chipsCiencia(p){
+  return `<div class="ciencias">
+    <span class="chip-ci ${p.cienciaChefia?'ok':''}" title="Ciência chefia" onclick="toggleCiencia(${p.id},'chefia')">C</span>
+    <span class="chip-ci ${p.cienciaInteressado?'ok':''}" title="Ciência interessado" onclick="toggleCiencia(${p.id},'interessado')">I</span>
+    <span class="chip-ci ssn ${p.vistoSSN?'ok':''}" title="Visto SSN" onclick="toggleCiencia(${p.id},'ssn')">S</span>
+  </div>`;
+}
+
+/* ============================================================
+   SELEÇÃO EM LOTE
+   ============================================================ */
+function toggleSel(id, chk){
+  if(chk.checked) selecionados.add(id); else selecionados.delete(id);
+  renderizarTabela(); renderizarBulkBar();
+}
+function toggleTodos(chk){
+  const lista = filtrarLista();
+  if(chk.checked) lista.forEach(p=>selecionados.add(p.id));
+  else lista.forEach(p=>selecionados.delete(p.id));
+  renderizarTabela(); renderizarBulkBar();
+}
+function selecionarTodos(){ filtrarLista().forEach(p=>selecionados.add(p.id)); renderizarTabela(); renderizarBulkBar(); }
+function limparSelecao(){
+  selecionados.clear();
+  document.getElementById('chkTodos').checked = false;
+  renderizarTabela(); renderizarBulkBar();
+}
+function bulkSetPendencia(){
+  const pend = prompt(`Pendência para ${selecionados.size} processo(s):\n\n${PENDENCIAS.map((p,i)=>`${i+1}. ${p.id}`).join('\n')}\n\nDigite o número:`);
+  if(!pend) return;
+  let alvo = pend.trim();
+  if(/^\d+$/.test(alvo)) alvo = PENDENCIAS[+alvo-1]?.id;
+  if(!alvo || !PEND_MAP[alvo]) return alert('Pendência inválida.');
+  selecionados.forEach(id=>{
+    const p = processos.find(x=>x.id===id);
+    if(p){
+      p.pendencia = alvo;
+      p.historico = p.historico||[];
+      p.historico.push({data:hojeISO(), desc:`Pendência alterada para "${alvo}"`, autor:'Fabio Simas'});
+      pushRemoto('atualizarCampo', [p.numero, 'pendencia', alvo]);
+    }
+  });
+  renderizarTudo();
+}
+function bulkEncaminhar(){
+  const destino = prompt(`Encaminhar ${selecionados.size} processo(s) para (sigla UFF):`,'');
+  if(destino === null) return;
+  selecionados.forEach(id=>{
+    const p = processos.find(x=>x.id===id);
+    if(p){
+      p.unidadeEncaminhar = destino || p.unidadeEncaminhar;
+      p.encaminhado = true;
+      p.dataEncaminhamento = hojeISO();
+      p.situacao = 'Concluído';
+      p.historico = p.historico||[];
+      p.historico.push({data:hojeISO(), desc:`Encaminhado para ${destino||'(sem destino)'}`, autor:'Fabio Simas'});
+      pushRemoto('marcarEncaminhado', [p.numero, destino, p.unidadeOrigem]);
+    }
+  });
+  limparSelecao(); renderizarTudo();
+}
+function bulkCiencia(tipo){
+  selecionados.forEach(id=>{
+    const p = processos.find(x=>x.id===id);
+    if(!p) return;
+    if(tipo==='chefia'){ p.cienciaChefia = true; pushRemoto('atualizarCampo',[p.numero,'cienciaChefia',true]); }
+    if(tipo==='interessado'){ p.cienciaInteressado = true; pushRemoto('atualizarCampo',[p.numero,'cienciaInteressado',true]); }
+    if(tipo==='ssn'){ p.vistoSSN = true; pushRemoto('atualizarCampo',[p.numero,'vistoSSN',true]); }
+    p.historico = p.historico||[];
+    p.historico.push({data:hojeISO(), desc:`Ciência ${tipo} registrada`, autor:'Fabio Simas'});
+  });
+  renderizarTudo();
+}
+function toggleCiencia(id, tipo){
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  if(tipo==='chefia'){ p.cienciaChefia = !p.cienciaChefia; pushRemoto('atualizarCampo',[p.numero,'cienciaChefia',p.cienciaChefia]); }
+  if(tipo==='interessado'){ p.cienciaInteressado = !p.cienciaInteressado; pushRemoto('atualizarCampo',[p.numero,'cienciaInteressado',p.cienciaInteressado]); }
+  if(tipo==='ssn'){ p.vistoSSN = !p.vistoSSN; pushRemoto('atualizarCampo',[p.numero,'vistoSSN',p.vistoSSN]); }
+  p.historico = p.historico||[];
+  p.historico.push({data:hojeISO(), desc:`${tipo} alternado`, autor:'Fabio Simas'});
+  renderizarTudo();
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+function mudarView(el){
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  viewAtual = el.dataset.view;
+  ['tabela','encaminhados','interessados','grafico','historico'].forEach(v=>{
+    const s = document.getElementById('view-'+v);
+    if(s) s.style.display = v===viewAtual ? '' : 'none';
+  });
+}
+// Os antigos seletores de Perfil e "Todas as unidades" foram retirados do topo.
+// Mantemos apenas esta função de compatibilidade para versões antigas do navegador.
+function mudarPerfil(){}
+function mudarUnidade(){}
+
+/* ============================================================
+   MODAIS
+   ============================================================ */
+function abrirModal(id){ document.getElementById(id).classList.add('open'); }
+function fecharModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
+  const emCampo = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if(emCampo) return;
+  if(e.key==='n'||e.key==='N'){ e.preventDefault(); abrirFormulario(); }
+  if(e.key==='/'){ e.preventDefault(); document.getElementById('buscaInput').focus(); }
+});
+
+/* ============================================================
+   PARSER
+   ============================================================ */
+function converterDataBR(s){
+  const m = String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if(!m) return hojeISO();
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+function limparLinha(s, numero){
+  return String(s||'').replace(numero,'').replace(/\(\*{2,}\d+\*{0,2}\)/g,'').replace(/[\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
+}
+function parsearMovimento(linha){
+  const m = linha.match(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})(?::\d{2})?\s*(.*)$/);
+  if(!m) return null;
+  const resto = (m[3]||'').trim();
+  let partes = resto.split('\t').map(s=>s.trim()).filter(Boolean);
+  if(partes.length < 3){
+    const p2 = resto.split(/\s{2,}/).map(s=>s.trim()).filter(Boolean);
+    if(p2.length >= 3) partes = p2;
+  }
+  if(partes.length < 3){
+    const tm = resto.match(/^(\S+)\s+(\S+)\s+(.+)$/);
+    if(tm) partes = [tm[1], tm[2], tm[3]];
+  }
+  if(partes.length < 3) return { dataHora:m[1]+' '+m[2], unidade:'', usuario:'', descricao: resto||'—' };
+  return { dataHora:m[1]+' '+m[2], unidade:partes[0]||'', usuario:partes[1]||'', descricao:partes.slice(2).join(' ').trim() };
+}
+function parsearBloco(bloco, numero){
+  const linhas = bloco.split('\n');
+  const primeira = (linhas[0]||'').trim();
+  const assunto = limparLinha(primeira, numero);
+  let interessado = '';
+  const movimentos = [];
+  let emMovimentos = false;
+  for(let i=1; i<linhas.length; i++){
+    const l = linhas[i].trim();
+    if(!l) continue;
+    if(/^♦/.test(l)) continue;
+    const low = l.toLowerCase();
+    if(low.startsWith('ultimo movimento') || low.startsWith('último movimento')){ emMovimentos = true; continue; }
+    if(low.includes('data/hora') && (low.includes('descri')||low.includes('usu'))){ emMovimentos = true; continue; }
+    if(low.startsWith('selecionar') || low.startsWith('lista de')) continue;
+    const mov = parsearMovimento(l);
+    if(mov){ movimentos.push(mov); emMovimentos = true; continue; }
+    if(!interessado && !emMovimentos && l.length > 2 && !/^\d{5}\./.test(l) && !/^\(\*{2,}/.test(l)) interessado = l;
+  }
+  return { numero, assunto, interessado, movimentos };
+}
+function parsearTextoSEI(texto){
+  texto = String(texto||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const regex = /\d{5}\.\d{6}\/\d{4}-\d{2}/g;
+  const pos = []; let m;
+  while((m = regex.exec(texto)) !== null) pos.push({index:m.index, numero:m[0]});
+  if(!pos.length) return [];
+  return pos.map((p,i)=>{
+    const ini = p.index;
+    const fim = i+1 < pos.length ? pos[i+1].index : texto.length;
+    return parsearBloco(texto.substring(ini, fim), p.numero);
+  });
+}
+function parsearApenasMovimentos(texto){
+  texto = String(texto||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const linhas = texto.split('\n');
+  const movs = [];
+  for(const raw of linhas){
+    const l = raw.trim(); if(!l) continue;
+    const low = l.toLowerCase();
+    if(low.includes('data/hora') && (low.includes('descri')||low.includes('usu'))) continue;
+    const mv = parsearMovimento(l); if(mv) movs.push(mv);
+  }
+  return movs;
+}
+function movimentosParaHistorico(movs){
+  return movs.slice().reverse().map(m => ({
+    data: converterDataBR(m.dataHora.split(' ')[0]),
+    desc: (m.descricao||'—') + (m.unidade?` (${m.unidade})`:''),
+    autor: m.usuario || 'SEI'
+  }));
+}
+function inferirSituacao(desc){
+  const d = String(desc||'').toLowerCase();
+  if(!d) return 'Em andamento';
+  if(d.includes('conclu')) return 'Concluído';
+  if(d.includes('arquiv')) return 'Arquivado';
+  return 'Em andamento';
+}
+
+
+/* ============================================================
+   COMPARADOR DA CAIXA SEI
+   ============================================================ */
+function extrairNumerosProcesso(texto){
+  const raw = String(texto||'').match(/\d{5}\.\d{6}\/\d{4}-\d{2}/g) || [];
+  const unicos = [];
+  const seen = new Set();
+  raw.forEach(n=>{
+    const k = chaveProcesso(n);
+    if(!seen.has(k)){
+      seen.add(k);
+      unicos.push(n);
+    }
+  });
+  return {unicos, totalEncontrados:raw.length, duplicados:Math.max(0,raw.length-unicos.length)};
+}
+function abrirComparadorCaixa(){
+  document.getElementById('textoComparadorCaixa').value='';
+  document.getElementById('resultadoComparadorCaixa').innerHTML='';
+  abrirModal('modalComparadorCaixa');
+}
+function limparComparadorCaixa(){
+  document.getElementById('textoComparadorCaixa').value='';
+  document.getElementById('resultadoComparadorCaixa').innerHTML='';
+}
+function executarComparacaoCaixa(){
+  normalizarProcessosDaTela();
+  const texto = document.getElementById('textoComparadorCaixa').value;
+  if(!texto.trim()) return alert('Cole primeiro a relação de processos da caixa do SEI.');
+
+  const extraido = extrairNumerosProcesso(texto);
+  if(!extraido.unicos.length){
+    return document.getElementById('resultadoComparadorCaixa').innerHTML =
+      '<div class="compare-note compare-danger">Nenhum número de processo SEI foi reconhecido.</div>';
+  }
+
+  const caixaSet = new Set(extraido.unicos.map(chaveProcesso));
+  const ativosAtuais = ativos();
+  const mapaAtivos = new Map(ativosAtuais.map(p=>[chaveProcesso(p.numero),p]));
+
+  // Na caixa copiada e também já acompanhados pelo Departamento.
+  const permaneceram = extraido.unicos
+    .filter(n=>mapaAtivos.has(chaveProcesso(n)))
+    .map(n=>mapaAtivos.get(chaveProcesso(n)));
+
+  // Estavam ativos no painel, mas não aparecem na caixa atual do SEI.
+  // Não são removidos automaticamente; são apenas sinalizados.
+  const sairam = ativosAtuais.filter(p=>!caixaSet.has(chaveProcesso(p.numero)));
+
+  // Aparecem agora na caixa, mas ainda não estão entre os ativos do painel.
+  // Isso inclui processo que havia sido encaminhado e voltou para o SSN.
+  const novosNaCaixa = extraido.unicos.filter(n=>!mapaAtivos.has(chaveProcesso(n)));
+
+  const encaminhadosQueVoltaram = novosNaCaixa
+    .map(n=>processos.find(p=>chaveProcesso(p.numero)===chaveProcesso(n)))
+    .filter(p=>p && p.encaminhado);
+
+  const novosDeFato = novosNaCaixa.filter(n=>{
+    const p = processos.find(x=>chaveProcesso(x.numero)===chaveProcesso(n));
+    return !p;
+  });
+
+  const box = document.getElementById('resultadoComparadorCaixa');
+  const item = (p, extraClass='') => `
+    <div class="compare-item">
+      <div>
+        <span class="processo">${esc(p.numero)}</span>
+        <span class="sec">${esc(p.interessado||p.assunto||'')}</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="verDetalhe(${p.id})">Ver</button>
+    </div>`;
+
+  box.innerHTML = `
+    <div class="compare-grid">
+      <div class="compare-card"><div class="num">${extraido.unicos.length}</div><div class="lbl">Processos na caixa copiada</div></div>
+      <div class="compare-card"><div class="num compare-ok">${permaneceram.length}</div><div class="lbl">Permaneceram na caixa</div></div>
+      <div class="compare-card"><div class="num compare-danger">${sairam.length}</div><div class="lbl">Saíram da caixa</div></div>
+      <div class="compare-card"><div class="num compare-info">${novosNaCaixa.length}</div><div class="lbl">Novos na caixa</div></div>
+      <div class="compare-card"><div class="num compare-warn">${encaminhadosQueVoltaram.length}</div><div class="lbl">Voltaram ao SSN</div></div>
+      <div class="compare-card"><div class="num">${extraido.duplicados}</div><div class="lbl">Duplicados no texto colado</div></div>
+    </div>
+
+    <div class="compare-note">
+      <strong>Regra:</strong> a comparação considera somente o número SEI.
+      <strong>Saíram da caixa</strong> significa que estavam ativos no painel anterior e não aparecem na lista colada agora.
+      Nenhum processo é apagado ou alterado automaticamente.
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head"><span class="compare-ok"><i class="fa-solid fa-check"></i> Permaneceram na caixa</span><span>${permaneceram.length}</span></div>
+      <div class="compare-list">${permaneceram.length ? permaneceram.map(p=>item(p)).join('') : '<div class="compare-item"><span class="sec">Nenhum.</span></div>'}</div>
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head"><span class="compare-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Saíram da caixa</span><span>${sairam.length}</span></div>
+      <div class="compare-list">${sairam.length ? sairam.map(p=>item(p)).join('') : '<div class="compare-item"><span class="sec">Nenhum.</span></div>'}</div>
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head"><span class="compare-info"><i class="fa-solid fa-circle-plus"></i> Novos na caixa</span><span>${novosNaCaixa.length}</span></div>
+      <div class="compare-list">
+        ${novosNaCaixa.length ? novosNaCaixa.map(n=>{
+          const p=processos.find(x=>chaveProcesso(x.numero)===chaveProcesso(n));
+          return p ? item(p) : `<div class="compare-item"><span class="processo">${esc(n)}</span><span class="sec">Ainda não cadastrado no painel</span></div>`;
+        }).join('') : '<div class="compare-item"><span class="sec">Nenhum.</span></div>'}
+      </div>
+    </div>
+  `;
+
+  if(novosDeFato.length){
+    box.insertAdjacentHTML('beforeend', `
+      <div class="compare-note">
+        <strong>${novosDeFato.length} processo(s) aparecem na caixa do SEI mas ainda não estão cadastrados no painel.</strong>
+        Use <strong>Ações rápidas → Inserir do Controle</strong> para importar os dados completos desses processos.
+      </div>`);
+  }
+}
+
+/* ============================================================
+   IMPORTAÇÃO COM DIFF VISUAL
+   ============================================================ */
+function abrirImportacao(){
+  document.getElementById('textoColado').value='';
+  document.getElementById('previewImportacao').innerHTML='';
+  abrirModal('modalImportar');
+}
+function dataMovimentoImportado(p){
+  const movs = Array.isArray(p?.movimentos) ? p.movimentos : [];
+  const datas = movs.map(m=>converterDataBR(String(m.dataHora||'').split(' ')[0]));
+  if(!datas.length) return 0;
+  return Math.max(...datas.map(d=>new Date(d+'T12:00:00').getTime()||0));
+}
+function consolidarImportados(lista){
+  const mapa = new Map();
+  (lista||[]).forEach(item=>{
+    const k = chaveProcesso(item.numero);
+    if(!k) return;
+    const atual = mapa.get(k);
+    if(!atual){ mapa.set(k,item); return; }
+    const ta = dataMovimentoImportado(atual);
+    const tb = dataMovimentoImportado(item);
+    const vencedor = tb >= ta ? item : atual;
+    const outro = vencedor === item ? atual : item;
+    vencedor.movimentos = [...(vencedor.movimentos||[]), ...(outro.movimentos||[])]
+      .filter((m,i,a)=>a.findIndex(x=>String(x.dataHora)===String(m.dataHora)&&String(x.unidade)===String(m.unidade)&&String(x.descricao)===String(m.descricao))===i)
+      .sort((a,b)=>dataMovimentoImportado({movimentos:[b]})-dataMovimentoImportado({movimentos:[a]}));
+    if(!vencedor.interessado && outro.interessado) vencedor.interessado=outro.interessado;
+    if(!vencedor.assunto && outro.assunto) vencedor.assunto=outro.assunto;
+    mapa.set(k,vencedor);
+  });
+  return [...mapa.values()];
+}
+function previsualizarImportacao(){
+  const texto = document.getElementById('textoColado').value;
+  if(!texto.trim()) return alert('Cole o texto primeiro.');
+  let parsed = parsearTextoSEI(texto);
+  parsed = consolidarImportados(parsed);
+  const box = document.getElementById('previewImportacao');
+  if(!parsed.length){ box.innerHTML='<div class="preview" style="color:var(--danger)">Nenhum processo reconhecido.</div>'; return; }
+
+  const novos = parsed.filter(p=>!processos.some(x=>x.numero===p.numero)).length;
+  const exist = parsed.length - novos;
+  const reat = parsed.filter(p => processos.some(x=>x.numero===p.numero && x.encaminhado)).length;
+
+  box.innerHTML = `<div class="preview">
+    <div style="margin-bottom:10px"><strong>${parsed.length}</strong> reconhecido(s) ·
+      <span style="color:var(--ok)">${novos} novo(s)</span> ·
+      <span style="color:var(--info)">${exist} existente(s)</span>
+      ${reat?` · <span style="color:var(--gold-2)">${reat} reativado(s)</span>`:''}
+    </div>
+    ${parsed.map(item => {
+      const ex = processos.find(x=>x.numero===item.numero);
+      if(!ex){
+        return `<div class="preview-item">
+          <div class="num">${esc(item.numero)} <span style="background:var(--ok-bg);color:var(--ok);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700">NOVO</span></div>
+          <div class="assunto">${esc(item.assunto||'—')}</div>
+          <div class="meta"><span><i class="fa-solid fa-user" style="color:var(--gold)"></i> ${esc(item.interessado||'—')}</span></div>
+          ${item.movimentos.length?`<div class="mov">${esc(item.movimentos[0].dataHora)} · ${esc(item.movimentos[0].unidade||'—')} · ${esc(item.movimentos[0].usuario||'—')}<br>${esc(item.movimentos[0].descricao||'—')}</div>`:''}
+        </div>`;
+      }
+      const novoAssunto = item.assunto && item.assunto !== ex.assunto;
+      const novoInteressado = item.interessado && item.interessado !== ex.interessado;
+      const ultimo = item.movimentos[0];
+      const novaUnidade = ultimo?.unidade && ultimo.unidade !== ex.unidade;
+      const novaDesc = ultimo?.descricao && ultimo.descricao !== ex.descricao;
+      const mudouSit = ultimo ? inferirSituacao(ultimo.descricao) !== ex.situacao : false;
+      const vaiReativar = ex.encaminhado && ultimo;
+
+      const diffHtml = `
+        ${novoAssunto?`<div class="diff-row"><span class="lbl">Tipo</span><span class="antes">${esc(ex.assunto)}</span><span class="seta">→</span><span class="depois">${esc(item.assunto)}</span></div>`:''}
+        ${novoInteressado?`<div class="diff-row"><span class="lbl">Interessado</span><span class="antes">${esc(ex.interessado)}</span><span class="seta">→</span><span class="depois">${esc(item.interessado)}</span></div>`:''}
+        ${novaUnidade?`<div class="diff-row"><span class="lbl">Unidade</span><span class="antes">${esc(ex.unidade||'—')}</span><span class="seta">→</span><span class="depois">${esc(ultimo.unidade)}</span></div>`:''}
+        ${mudouSit?`<div class="diff-row"><span class="lbl">Situação</span><span class="antes">${esc(ex.situacao)}</span><span class="seta">→</span><span class="depois">${esc(inferirSituacao(ultimo.descricao))}</span></div>`:''}
+        ${vaiReativar?`<div class="diff-row novo"><i class="fa-solid fa-rotate-left"></i> Processo retornou — será reativado automaticamente</div>`:''}
+      `;
+      return `<div class="preview-item">
+        <div class="num">${esc(item.numero)} <span style="background:var(--paper-3);color:var(--ink-2);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700">EXISTENTE</span></div>
+        ${diffHtml}
+        ${(novaDesc || (!ex.descricao && ultimo))?`<div class="mov">Novo movimento: ${esc(ultimo.dataHora)} · ${esc(ultimo.unidade||'—')}<br>${esc(ultimo.descricao||'—')}</div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function confirmarImportacao(){
+  const texto = document.getElementById('textoColado').value;
+  if(!texto.trim()) return alert('Cole o texto primeiro.');
+  let parsed = parsearTextoSEI(texto);
+  parsed = consolidarImportados(parsed);
+  if(!parsed.length) return alert('Nenhum processo reconhecido.');
+  let ins=0, atu=0, rea=0;
+  const hoje = hojeISO();
+
+  parsed.forEach(item => {
+    const hist = movimentosParaHistorico(item.movimentos);
+    const ultimo = item.movimentos[0];
+    const situacao = ultimo ? inferirSituacao(ultimo.descricao) : 'Em andamento';
+    const dataEntrada = ultimo ? converterDataBR(ultimo.dataHora.split(' ')[0]) : hoje;
+    const ex = processos.find(p=>p.numero===item.numero);
+    if(ex){
+      if(item.assunto && item.assunto !== '—') ex.assunto = item.assunto;
+      if(item.interessado) ex.interessado = item.interessado;
+      if(ultimo){
+        ex.dataEntrada = dataEntrada;
+        ex.unidade = ultimo.unidade || ex.unidade;
+        ex.usuario = ultimo.usuario || ex.usuario;
+        ex.descricao = ultimo.descricao || ex.descricao;
+        ex.situacao = situacao;
+      }
+      const novos = hist.filter(n => !(ex.historico||[]).some(h => h.data===n.data && h.desc===n.desc));
+      if(novos.length) ex.historico = [...(ex.historico||[]), ...novos];
+      ex.historico.push({data:hoje, desc:'Atualizado via importação em bloco', autor:'Importação'});
+      if(ex.encaminhado && novos.length){
+        ex.encaminhado = false; ex.dataEncaminhamento = ''; ex.situacao = 'Em andamento';
+        rea++;
+      }
+      atu++;
+    } else {
+      processos.push({
+        id:proximoId++, numero:item.numero, assunto:item.assunto||'—',
+        interessado:item.interessado||'—', dataEntrada,
+        unidade:ultimo?.unidade||'', usuario:ultimo?.usuario||'',
+        descricao:ultimo?.descricao||'', situacao,
+        pendencia:'', unidadeEncaminhar:'',
+        unidadeOrigem: UNIDADE_PRINCIPAL, linkDocumento:'',
+        vistoSSN:false, cienciaChefia:false, cienciaInteressado:false,
+        encaminhado:false, dataEncaminhamento:'', observacoes:'',
+        historico: hist.length?hist:[{data:dataEntrada,desc:'Processo importado',autor:'Importação'}]
+      });
+      ins++;
+    }
+  });
+
+  if(TEM_REMOTO){
+    const payload = processos.map(p => ({
+      numero:p.numero, assunto:p.assunto, interessado:p.interessado,
+      dataEntrada:p.dataEntrada, unidade:p.unidade, usuario:p.usuario,
+      descricao:p.descricao, situacao:p.situacao, pendencia:p.pendencia,
+      unidadeEncaminhar:p.unidadeEncaminhar, vistoSSN:p.vistoSSN,
+      cienciaChefia:p.cienciaChefia, cienciaInteressado:p.cienciaInteressado,
+      encaminhado:p.encaminhado, dataEncaminhamento:p.dataEncaminhamento,
+      linkDocumento:p.linkDocumento, unidadeOrigem:p.unidadeOrigem,
+      historico:p.historico
+    }));
+    pushRemoto('salvarProcessosEmLote', [payload], r => console.log('Sync:', r));
+  }
+  fecharModal('modalImportar'); renderizarTudo();
+  toast(`✅ ${ins} novo(s) · ${atu} atualizado(s)${rea?' · '+rea+' reativado(s)':''}`);
+}
+
+/* ============================================================
+   ANDAMENTO COM DETECÇÃO DE RETORNO
+   ============================================================ */
+function abrirAndamento(id){
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('andamentoId').value = id;
+  document.getElementById('textoAndamento').value = '';
+  document.getElementById('previewAndamento').innerHTML = '';
+  document.getElementById('deteccaoRetorno').style.display = 'none';
+  document.getElementById('andamentoInfo').innerHTML = `
+    <strong>${esc(p.numero)}</strong> — ${esc(p.assunto)}<br>
+    <span style="color:var(--ink-3)">Último movimento: ${fmtData(p.dataEntrada)} · ${esc(p.unidade||'—')} · ${esc(p.descricao||'—')}</span>
+    ${p.encaminhado?`<br><span style="color:var(--gold-2);font-weight:600"><i class="fa-solid fa-paper-plane"></i> Encaminhado para ${esc(p.unidadeEncaminhar||'—')} em ${fmtData(p.dataEncaminhamento)}</span>`:''}
+  `;
+  abrirModal('modalAndamento');
+}
+function aplicarTemplate(tipo){
+  const t = {
+    recebido:'Processo recebido na unidade',
+    correspondencia:'Envio de correspondência eletrônica',
+    aguardando:'Aguardando manifestação do interessado',
+    analise:'Encaminhado para análise',
+    concluido:'Processo concluído'
+  };
+  const h = new Date();
+  const linha = `${String(h.getDate()).padStart(2,'0')}/${String(h.getMonth()+1).padStart(2,'0')}/${h.getFullYear()} ${String(h.getHours()).padStart(2,'0')}:${String(h.getMinutes()).padStart(2,'0')}\tSSN\t***747977**\t${t[tipo]}`;
+  const ta = document.getElementById('textoAndamento');
+  ta.value = (ta.value ? ta.value.replace(/\n+$/,'') + '\n' : '') + linha;
+}
+function previsualizarAndamento(){
+  const t = document.getElementById('textoAndamento').value;
+  if(!t.trim()) return alert('Cole o andamento primeiro.');
+  const movs = parsearApenasMovimentos(t);
+  const box = document.getElementById('previewAndamento');
+  if(!movs.length){ box.innerHTML='<div class="preview" style="color:var(--danger)">Nenhum movimento reconhecido.</div>'; return; }
+  box.innerHTML = `<div class="preview">
+    <div style="margin-bottom:8px"><strong>${movs.length}</strong> movimento(s) reconhecido(s)</div>
+    ${movs.map(m=>`<div class="preview-item"><div class="num">${esc(m.dataHora)} · ${esc(m.unidade||'—')} · ${esc(m.usuario||'—')}</div><div class="assunto">${esc(m.descricao||'—')}</div></div>`).join('')}
+  </div>`;
+
+  const id = +document.getElementById('andamentoId').value;
+  const p = processos.find(x=>x.id===id);
+  const div = document.getElementById('deteccaoRetorno');
+  if(p && p.encaminhado && movs.length){
+    const ultimo = movs[movs.length-1];
+    const uMov = (ultimo.unidade||'').toUpperCase().trim();
+    const uDest = (p.unidadeEncaminhar||'').toUpperCase().trim();
+    const uPrinc = UNIDADE_PRINCIPAL.toUpperCase();
+    if(uMov && (uMov !== uDest || uMov === uPrinc)){
+      div.style.display = 'block';
+      div.innerHTML = `<i class="fa-solid fa-rotate-left"></i> Retorno detectado (movimento em "${esc(ultimo.unidade)}"). O processo será <strong>reativado automaticamente</strong> ao anexar.`;
+    } else { div.style.display = 'none'; }
+  } else { div.style.display = 'none'; }
+}
+function confirmarAndamento(){
+  const id = +document.getElementById('andamentoId').value;
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  const t = document.getElementById('textoAndamento').value;
+  const movs = parsearApenasMovimentos(t);
+  if(!movs.length) return alert('Nenhum movimento reconhecido.');
+  const hist = movimentosParaHistorico(movs);
+  const ultimo = movs[movs.length-1];
+  const uMov = (ultimo.unidade||'').toUpperCase().trim();
+  const uDest = (p.unidadeEncaminhar||'').toUpperCase().trim();
+  const retornou = p.encaminhado && uMov && (uMov !== uDest || uMov === UNIDADE_PRINCIPAL.toUpperCase());
+
+  p.dataEntrada = converterDataBR(ultimo.dataHora.split(' ')[0]);
+  p.unidade = ultimo.unidade || p.unidade;
+  p.usuario = ultimo.usuario || p.usuario;
+  p.descricao = ultimo.descricao || p.descricao;
+  p.situacao = inferirSituacao(ultimo.descricao);
+  const novos = hist.filter(n => !(p.historico||[]).some(h => h.data===n.data && h.desc===n.desc));
+  if(novos.length) p.historico = [...(p.historico||[]), ...novos];
+
+  if(retornou){
+    p.encaminhado = false;
+    p.dataEncaminhamento = '';
+    p.historico.push({data:hojeISO(), desc:`Retorno automático detectado (${ultimo.unidade})`, autor:'Sistema'});
+  }
+  if(TEM_REMOTO){ pushRemoto('registrarAndamento', [p.numero, movs]); }
+  fecharModal('modalAndamento'); renderizarTudo();
+  toast(`✅ ${novos.length} movimento(s) anexado(s)${retornou?' · processo reativado':''}`);
+}
+
+/* ============================================================
+   ENCAMINHAR / REATIVAR
+   ============================================================ */
+function encaminhar(id){
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  const destino = prompt('Unidade de destino (sigla UFF):', p.unidadeEncaminhar||'');
+  if(destino === null) return;
+  p.unidadeEncaminhar = destino || p.unidadeEncaminhar;
+  p.encaminhado = true;
+  p.dataEncaminhamento = hojeISO();
+  p.situacao = 'Concluído';
+  p.historico = p.historico||[];
+  p.historico.push({data:hojeISO(), desc:`Encaminhado para ${p.unidadeEncaminhar||'(sem destino)'}`, autor:'Fabio Simas'});
+  if(TEM_REMOTO) pushRemoto('marcarEncaminhado', [p.numero, p.unidadeEncaminhar, p.unidadeOrigem]);
+  renderizarTudo();
+}
+function reativar(id){
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  p.encaminhado = false;
+  p.dataEncaminhamento = '';
+  p.situacao = 'Em andamento';
+  p.historico = p.historico||[];
+  p.historico.push({data:hojeISO(), desc:'Processo reativado', autor:'Fabio Simas'});
+  if(TEM_REMOTO) pushRemoto('reativarProcesso', [p.numero, 'reativado manualmente']);
+  renderizarTudo();
+}
+
+/* ============================================================
+   FORMULÁRIO
+   ============================================================ */
+function abrirFormulario(proc){
+  renderizarUnidades();
+  renderizarInteressados(proc?proc.interessado:'');
+  document.getElementById('editId').value = proc?proc.id:'';
+  document.getElementById('tituloFormulario').textContent = proc?'Editar processo':'Novo processo';
+  document.getElementById('fNumero').value = proc?proc.numero:'';
+  document.getElementById('fAssunto').value = proc?proc.assunto:'';
+  document.getElementById('fInteressado').value = proc?proc.interessado:'';
+  document.getElementById('fPendencia').value = proc?(proc.pendencia||''):'';
+  document.getElementById('fSituacao').value = proc?proc.situacao:'Em andamento';
+  document.getElementById('fUnidadeEnc').value = proc?(proc.unidadeEncaminhar||''):'';
+  document.getElementById('fUnidadeOrigem').value = proc?(proc.unidadeOrigem||UNIDADE_PRINCIPAL):UNIDADE_PRINCIPAL;
+  document.getElementById('fLinkDocumento').value = proc?(proc.linkDocumento||''):'';
+  document.getElementById('fObservacoes').value = proc?(proc.observacoes||''):'';
+  document.getElementById('fCienciaChefia').checked = proc?!!proc.cienciaChefia:false;
+  document.getElementById('fCienciaInteressado').checked = proc?!!proc.cienciaInteressado:false;
+  document.getElementById('fVistoSSN').checked = proc?!!proc.vistoSSN:false;
+  abrirModal('modalFormulario');
+}
+function editarProcesso(id){
+  const p = processos.find(x=>x.id===id);
+  if(p) abrirFormulario(p);
+}
+function salvarFormulario(){
+  const id = document.getElementById('editId').value;
+  const numero = document.getElementById('fNumero').value.trim();
+  const assunto = document.getElementById('fAssunto').value.trim();
+  const pendencia = document.getElementById('fPendencia').value;
+
+  // Validação do número SEI
+  const regexSEI = /^\d{5}\.\d{6}\/\d{4}-\d{2}$/;
+  if(!numero) return alert('Informe o Nº do Processo SEI.');
+  if(!regexSEI.test(numero)) return alert('Nº de processo inválido. Use o formato 23069.XXXXXX/AAAA-DD.');
+  if(!assunto) return alert('Preencha o Tipo de processo.');
+  if(!pendencia) return alert('Selecione a Pendência.');
+
+  const dados = {
+    numero, assunto,
+    interessado: document.getElementById('fInteressado').value.trim()||'—',
+    pendencia,
+    situacao: document.getElementById('fSituacao').value,
+    unidadeEncaminhar: document.getElementById('fUnidadeEnc').value.trim(),
+    unidadeOrigem: document.getElementById('fUnidadeOrigem').value.trim()||UNIDADE_PRINCIPAL,
+    linkDocumento: document.getElementById('fLinkDocumento').value.trim(),
+    observacoes: document.getElementById('fObservacoes').value.trim(),
+    cienciaChefia: document.getElementById('fCienciaChefia').checked,
+    cienciaInteressado: document.getElementById('fCienciaInteressado').checked,
+    vistoSSN: document.getElementById('fVistoSSN').checked
+  };
+  if(id){
+    const p = processos.find(x=>x.id==id);
+    if(p){
+      const mudouPend = p.pendencia !== dados.pendencia;
+      const mudouSit = p.situacao !== dados.situacao;
+      Object.assign(p, dados);
+      p.historico = p.historico||[];
+      if(mudouPend) p.historico.push({data:hojeISO(), desc:`Pendência alterada para "${dados.pendencia}"`, autor:'Fabio Simas'});
+      if(mudouSit) p.historico.push({data:hojeISO(), desc:`Situação alterada para "${dados.situacao}"`, autor:'Fabio Simas'});
+      if(!mudouPend && !mudouSit) p.historico.push({data:hojeISO(), desc:'Dados editados', autor:'Fabio Simas'});
+      if(TEM_REMOTO) pushRemoto('salvarProcessosEmLote', [[{
+        numero:p.numero, assunto:p.assunto, interessado:p.interessado,
+        dataEntrada:p.dataEntrada, unidade:p.unidade, usuario:p.usuario,
+        descricao:p.descricao, situacao:p.situacao, pendencia:p.pendencia,
+        unidadeEncaminhar:p.unidadeEncaminhar, vistoSSN:p.vistoSSN,
+        cienciaChefia:p.cienciaChefia, cienciaInteressado:p.cienciaInteressado,
+        encaminhado:p.encaminhado, dataEncaminhamento:p.dataEncaminhamento,
+        linkDocumento:p.linkDocumento, unidadeOrigem:p.unidadeOrigem,
+        historico:p.historico
+      }]]);
+    }
+  } else {
+    if(processos.some(p=>p.numero===numero)) return alert('Já existe processo com este número.');
+    const novo = {
+      id:proximoId++, ...dados,
+      dataEntrada:hojeISO(), unidade:'', usuario:'', descricao:'',
+      encaminhado:false, dataEncaminhamento:'',
+      historico:[{data:hojeISO(), desc:'Processo cadastrado manualmente', autor:'Fabio Simas'}]
+    };
+    processos.push(novo);
+    if(TEM_REMOTO) pushRemoto('salvarProcessosEmLote', [[{
+      numero:novo.numero, assunto:novo.assunto, interessado:novo.interessado,
+      dataEntrada:novo.dataEntrada, unidade:novo.unidade, usuario:novo.usuario,
+      descricao:novo.descricao, situacao:novo.situacao, pendencia:novo.pendencia,
+      unidadeEncaminhar:novo.unidadeEncaminhar, vistoSSN:novo.vistoSSN,
+      cienciaChefia:novo.cienciaChefia, cienciaInteressado:novo.cienciaInteressado,
+      encaminhado:false, dataEncaminhamento:'',
+      linkDocumento:novo.linkDocumento, unidadeOrigem:novo.unidadeOrigem,
+      historico:novo.historico
+    }]]);
+  }
+  fecharModal('modalFormulario'); renderizarTudo();
+}
+
+/* ============================================================
+   DETALHE
+   ============================================================ */
+function verDetalhe(id){
+  const p = processos.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('tituloDetalhe').textContent = p.numero;
+  const d = diasDesde(p.dataEntrada);
+  const hist = (p.historico||[]).slice().sort((a,b)=>new Date(b.data)-new Date(a.data));
+  const clip = p.linkDocumento
+    ? `<a href="${esc(p.linkDocumento)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none"><i class="fa-solid fa-paperclip"></i> Abrir documento SEI</a>`
+    : '';
+  document.getElementById('corpoDetalhe').innerHTML = `
+    <div class="detail-grid">
+      <div class="item full"><div class="lbl">Tipo</div><div class="val">${esc(p.assunto)}</div></div>
+      <div class="item full"><div class="lbl">Interessado</div><div class="val">${esc(p.interessado)}</div></div>
+      <div class="item full"><div class="lbl">Pendência</div><div class="val">${pendBadge(p.pendencia)}</div></div>
+      <div class="item"><div class="lbl">Situação</div><div class="val">${sitBadge(p.situacao)}</div></div>
+      <div class="item"><div class="lbl">Dias desde último movimento</div><div class="val"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:700;${d>45?'color:var(--danger)':d>30?'color:var(--warn)':''}">${d}d</span></div></div>
+      <div class="item"><div class="lbl">Último movimento</div><div class="val">${fmtData(p.dataEntrada)} · ${esc(p.unidade||'—')} · ${esc(p.usuario||'—')}</div></div>
+      <div class="item full"><div class="lbl">Descrição</div><div class="val">${esc(p.descricao||'—')}</div></div>
+      <div class="item full"><div class="lbl">Ciências</div><div class="val">${chipsCiencia(p)} <span style="color:var(--ink-3);font-size:11.5px;margin-left:8px">chefia · interessado · visto SSN</span></div></div>
+      <div class="item"><div class="lbl">Unidade destino</div><div class="val">${esc(p.unidadeEncaminhar||'—')}</div></div>
+      <div class="item"><div class="lbl">Unidade origem</div><div class="val">${esc(p.unidadeOrigem||'—')}</div></div>
+      ${p.encaminhado?`<div class="item full"><div class="lbl">Encaminhado em</div><div class="val">${fmtData(p.dataEncaminhamento)}</div></div>`:''}
+      ${p.observacoes?`<div class="item full"><div class="lbl">Observações</div><div class="val">${esc(p.observacoes)}</div></div>`:''}
+      ${clip?`<div class="item full"><div class="lbl">Documento SEI</div><div class="val">${clip}</div></div>`:''}
+    </div>
+    <div style="border-top:1px solid var(--line-1)">
+      <div style="padding:14px 18px 4px"><div class="lbl" style="font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:600">HISTÓRICO</div></div>
+      <ul class="timeline">
+        ${hist.length?hist.map(h=>`<li><div class="tl-date">${fmtData(h.data)}</div><div class="tl-desc">${esc(h.desc)}</div><div class="tl-author">por ${esc(h.autor)}</div></li>`).join(''):'<li style="color:var(--ink-3)">Sem movimentações.</li>'}
+      </ul>
+    </div>`;
+  document.getElementById('btnDetalheAndamento').onclick = ()=>{ fecharModal('modalDetalhe'); abrirAndamento(id); };
+  document.getElementById('btnDetalheEncaminhar').onclick = ()=>{ fecharModal('modalDetalhe'); encaminhar(id); };
+  abrirModal('modalDetalhe');
+}
+
+/* ============================================================
+   E-MAIL
+   ============================================================ */
+function gerarRascunhoEmail(){
+  const at = ativos();
+  const parados = at.filter(p=>diasDesde(p.dataEntrada)>30);
+  const porPend = {};
+  at.forEach(p => { const k = p.pendencia||'(sem pendência)'; porPend[k]=(porPend[k]||0)+1; });
+  const L = [];
+  L.push('📋 RESUMO SEMANAL — Acompanhamento SEI');
+  L.push('Data: ' + new Date().toLocaleDateString('pt-BR'));
+  L.push('');
+  L.push('── PENDÊNCIAS ──');
+  PENDENCIAS.forEach(p => { const n = porPend[p.id]||0; if(n) L.push('• ' + p.id + ': ' + n); });
+  L.push('');
+  L.push('── 30+ DIAS (' + parados.length + ') ──');
+  parados.forEach(p => L.push('• ' + p.numero + ' — ' + p.assunto + ' (' + p.interessado + ')'));
+  L.push('');
+  L.push('── INDICADORES ──');
+  L.push('Ativos: ' + at.length + ' | Encaminhados: ' + encaminhados().length + ' | Total: ' + processos.length);
+  const corpo = L.join('\n');
+  if(TEM_REMOTO){
+    google.script.run.criarRascunhoResumoSemanal();
+    toast('✅ Rascunho criado no Gmail (não enviado).');
+  } else {
+    navigator.clipboard?.writeText(corpo).then(()=>toast('✅ Copiado para a área de transferência.')).catch(()=>{
+      window.open('mailto:?subject='+encodeURIComponent('Resumo Semanal — Acompanhamento SEI')+'&body='+encodeURIComponent(corpo),'_blank');
+    });
+  }
+}
+
+/* ============================================================
+   TEMA
+   ============================================================ */
+function toggleTema(){
+  const a = document.documentElement.getAttribute('data-theme')||'light';
+  const n = a==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  document.getElementById('themeIcon').className = n==='dark'?'fa-solid fa-sun':'fa-solid fa-moon';
+  try{ localStorage.setItem('sei_tema', n); }catch(e){}
+}
+(function initTema(){
+  try{
+    const t = localStorage.getItem('sei_tema');
+    if(t){ document.documentElement.setAttribute('data-theme', t); document.getElementById('themeIcon').className = t==='dark'?'fa-solid fa-sun':'fa-solid fa-moon'; }
+    else if(window.matchMedia('(prefers-color-scheme: dark)').matches){
+      document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+    }
+  }catch(e){}
+})();
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+console.info('[Dashboard SEI] modo remoto:', TEM_REMOTO);
+carregarLocal();
+popularUnidades();
+renderizarTudo();
+if(TEM_REMOTO) sincronizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acompanhamento Funcional Docente — SSN/UFF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* =========================================================
+   1. TOKENS (DESIGN SYSTEM)
+   ========================================================= */
+:root{
+  --paper-0:#faf7f1;
+  --paper-1:#ffffff;
+  --paper-2:#f4efe4;
+  --paper-3:#ebe4d2;
+
+  --ink-0:#131820;
+  --ink-1:#232b38;
+  --ink-2:#47505f;
+  --ink-3:#79808f;
+
+  --line-1:#e8dfcc;
+  --line-2:#d6caae;
+
+  --brand:#2c5a3e;
+  --brand-2:#1f4229;
+  --brand-3:#16311e;
+  --brand-soft:#e6f0e9;
+  --brand-text:#1f4229;
+
+  --gold:#b58a3f;
+  --gold-2:#97702a;
+  --gold-soft:#f6ecd4;
+
+  --ok:#2c7a4a;      --ok-bg:#e3f1e6;
+  --warn:#a97418;    --warn-bg:#f7ebd0;
+  --danger:#b03a3a;  --danger-bg:#f7e2e2;
+  --info:#355a7a;    --info-bg:#e2eaf2;
+
+  --r-sm:8px;
+  --r:12px;
+  --r-lg:16px;
+  --r-full:999px;
+
+  --sh-xs:0 1px 2px rgba(20,24,32,.04);
+  --sh-sm:0 1px 2px rgba(20,24,32,.05), 0 1px 3px rgba(20,24,32,.06);
+  --sh-md:0 2px 4px rgba(20,24,32,.05), 0 10px 24px rgba(20,24,32,.08);
+
+  --font-serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans:'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --t:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Dark mode — via sistema e via atributo */
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper-0:#14110d;
+    --paper-1:#1d1914;
+    --paper-2:#26211a;
+    --paper-3:#312a21;
+    --ink-0:#f2ebdc;
+    --ink-1:#e2dccb;
+    --ink-2:#b8b09d;
+    --ink-3:#8a8375;
+    --line-1:#3a332a;
+    --line-2:#4d4437;
+    --brand:#5da077;
+    --brand-2:#48855e;
+    --brand-3:#2c5a3e;
+    --brand-soft:#1e3426;
+    --brand-text:#a8d4b3;
+    --gold:#d3a75f;
+    --gold-2:#b58a3f;
+    --gold-soft:#3a2f1c;
+    --ok-bg:#1f3a29;
+    --warn-bg:#3a2f1c;
+    --danger-bg:#3a2222;
+    --info-bg:#1f2c3a;
+  }
+}
+[data-theme="dark"]{
+  --paper-0:#14110d;
+  --paper-1:#1d1914;
+  --paper-2:#26211a;
+  --paper-3:#312a21;
+  --ink-0:#f2ebdc;
+  --ink-1:#e2dccb;
+  --ink-2:#b8b09d;
+  --ink-3:#8a8375;
+  --line-1:#3a332a;
+  --line-2:#4d4437;
+  --brand:#5da077;
+  --brand-2:#48855e;
+  --brand-3:#2c5a3e;
+  --brand-soft:#1e3426;
+  --brand-text:#a8d4b3;
+  --gold:#d3a75f;
+  --gold-2:#b58a3f;
+  --gold-soft:#3a2f1c;
+}
+
+/* =========================================================
+   2. RESET
+   ========================================================= */
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+button{ font-family:inherit; }
+
+html, body{ height:auto; }
+body{
+  background: var(--paper-0);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+::selection{ background: var(--gold-soft); color: var(--ink-0); }
+:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar{ width: 8px; height: 8px; }
+::-webkit-scrollbar-track{ background: transparent; }
+::-webkit-scrollbar-thumb{ background: var(--line-2); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--ink-3); }
+
+/* =========================================================
+   3. HEADER (faixa superior)
+   ========================================================= */
+header.app-header{
+  position: relative;
+  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+header.app-header::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(560px 220px at 0% 0%, rgba(181,138,63,.22), transparent 65%),
+    radial-gradient(680px 300px at 100% 100%, rgba(22,49,30,.55), transparent 65%);
+}
+header.app-header::after{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:3px;
+  z-index:1;
+  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+}
+.header-inner{
+  position:relative;
+  z-index:2;
+  max-width:1360px;
+  margin:0 auto;
+  padding: 22px 28px 26px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.brand-group{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  flex:1 1 auto;
+}
+.crest{
+  width:52px; height:52px;
+  border-radius:14px;
+  background: rgba(255,255,255,.08);
+  border:1px solid rgba(246,239,226,.25);
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-serif);
+  font-weight:700;
+  font-size:15px;
+  color:#f6efe2;
+  letter-spacing:.02em;
+  flex-shrink:0;
+}
+.titles{ min-width:0; }
+.titles h1{
+  font-family: var(--font-serif);
+  font-weight:600;
+  font-size:22px;
+  letter-spacing:-.01em;
+  color:#faf7f1;
+  margin:0 0 2px;
+  line-height:1.2;
+}
+.titles .subtitle{
+  font-size:12.5px;
+  color: rgba(246,239,226,.72);
+  font-weight:400;
+}
+.titles .subtitle b{
+  color: rgba(246,239,226,.95);
+  font-weight:600;
+}
+.badge-gold{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius: var(--r-full);
+  background: var(--gold);
+  color: var(--brand-2);
+  font-family: var(--font-mono);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-left:10px;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-left:auto;
+}
+
+/* Status stamp (no header escuro) */
+.stamp{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 13px;
+  border-radius: var(--r-full);
+  background: rgba(255,255,255,.08);
+  border:1px solid rgba(246,239,226,.18);
+  color: rgba(246,239,226,.88);
+  font-size:11.5px;
+  font-weight:500;
+  white-space:nowrap;
+  transition: all 200ms var(--t);
+}
+.stamp::before{
+  content:'';
+  width:6px; height:6px;
+  border-radius:50%;
+  background:#8be0a4;
+  box-shadow:0 0 0 3px rgba(139,224,164,.18);
+  flex-shrink:0;
+  transition: all 200ms var(--t);
+}
+.stamp.err{ color:#ffb8b8; border-color: rgba(255,184,184,.35); }
+.stamp.err::before{ background:#ff8f8f; box-shadow:0 0 0 3px rgba(255,143,143,.20); }
+.stamp.warn{ color:#ffd7a0; border-color: rgba(255,215,160,.35); }
+.stamp.warn::before{ background:#ffb85c; box-shadow:0 0 0 3px rgba(255,184,92,.22); }
+
+/* =========================================================
+   4. SUBBAR (metadados)
+   ========================================================= */
+.subbar{
+  background: var(--paper-1);
+  border-bottom:1px solid var(--line-1);
+}
+.subbar-inner{
+  max-width:1360px;
+  margin:0 auto;
+  padding: 12px 28px;
+  display:flex;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.meta-row{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  flex-wrap:wrap;
+}
+.meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.meta > i{
+  color: var(--gold);
+  font-size:11px;
+}
+.meta-label{
+  color: var(--ink-3);
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.meta-val{
+  color: var(--ink-0);
+  font-weight:700;
+  font-size:12.5px;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  letter-spacing:.02em;
+}
+
+.progress-block{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:280px;
+  flex:1 1 280px;
+  max-width:420px;
+}
+.progress-label{
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--ink-3);
+  white-space:nowrap;
+}
+.progress-track{
+  flex:1;
+  height:8px;
+  border-radius: var(--r-full);
+  background: var(--paper-3);
+  overflow:hidden;
+  position:relative;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, var(--brand), var(--gold));
+  box-shadow: 0 0 10px rgba(181,138,63,.45);
+  transition: width 400ms var(--t);
+}
+.progress-pct{
+  font-family: var(--font-mono);
+  font-size:12px;
+  font-weight:700;
+  color: var(--brand-text);
+  min-width:40px;
+  text-align:right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   5. LAYOUT PRINCIPAL
+   ========================================================= */
+.layout{
+  max-width:1360px;
+  margin:0 auto;
+  padding: 24px 28px 80px;
+  display:grid;
+  grid-template-columns: 272px 1fr;
+  gap:24px;
+  align-items:start;
+}
+
+/* Sidebar */
+.sidebar{
+  position:sticky;
+  top:24px;
+  background: var(--paper-1);
+  border:1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  box-shadow: var(--sh-xs);
+}
+.side-filter{
+  background: var(--paper-2);
+  border-radius: var(--r);
+  padding: 12px;
+  margin-bottom:14px;
+}
+.side-filter-label{
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--ink-3);
+  margin-bottom:10px;
+}
+.pill-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:6px;
+}
+.pill{
+  padding: 7px 10px;
+  border-radius: var(--r-full);
+  border:1px solid var(--line-1);
+  background: var(--paper-1);
+  color: var(--ink-2);
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  text-align:center;
+  white-space:nowrap;
+  transition: all 180ms var(--t);
+}
+.pill:hover{
+  border-color: var(--line-2);
+  color: var(--ink-0);
+}
+.pill.active{
+  background: var(--brand);
+  border-color: var(--brand);
+  color:#f6efe2;
+  box-shadow: 0 1px 2px rgba(44,90,62,.22);
+}
+
+.side-nav{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.nav-item{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border:1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  text-align:left;
+  width:100%;
+  transition: all 180ms var(--t);
+  font-family: inherit;
+}
+.nav-item:hover{
+  background: var(--paper-2);
+  color: var(--ink-0);
+}
+.nav-item > i{
+  width:16px;
+  font-size:13px;
+  text-align:center;
+  color: var(--ink-3);
+  flex-shrink:0;
+}
+.nav-item .nav-label{ flex:1; min-width:0; }
+.nav-item.active{
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-weight:600;
+}
+.nav-item.active > i{ color: var(--brand); }
+.nav-item.active::before{
+  content:'';
+  position:absolute;
+  left:0; top:8px; bottom:8px;
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background: var(--gold);
+}
+.nav-count{
+  font-family: var(--font-mono);
+  font-size:10.5px;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius: var(--r-full);
+  background: var(--paper-3);
+  color: var(--ink-3);
+  letter-spacing:.04em;
+  font-variant-numeric: tabular-nums;
+  flex-shrink:0;
+}
+.nav-item.active .nav-count{
+  background: var(--paper-1);
+  color: var(--brand-text);
+}
+.nav-count.complete{
+  background: var(--gold);
+  color: var(--brand-2);
+}
+
+/* Conteúdo */
+.content{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+/* =========================================================
+   6. HERO / PAINEL DE DESTAQUE
+   ========================================================= */
+.hero{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border-radius: var(--r-lg);
+  padding: 22px 24px 24px;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+  color:#f6efe2;
+  box-shadow: var(--sh-sm);
+}
+.hero::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background: radial-gradient(420px 200px at 100% 0%, rgba(181,138,63,.32), transparent 68%);
+}
+.hero::after{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:2px;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent);
+  opacity:.7;
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  max-width:640px;
+}
+.hero h2{
+  font-family: var(--font-serif);
+  font-size:22px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color:#faf7f1;
+  margin:0 0 6px;
+  line-height:1.25;
+}
+.hero p{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.55;
+  color: rgba(246,239,226,.82);
+}
+.hero-icon{
+  position:absolute;
+  right:16px;
+  bottom:-24px;
+  z-index:1;
+  font-size:140px;
+  color: rgba(246,239,226,.08);
+  pointer-events:none;
+  line-height:1;
+}
+
+/* =========================================================
+   7. CARDS KPI
+   ========================================================= */
+.kpis{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:14px;
+}
+.kpi{
+  background: var(--paper-1);
+  border:1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  box-shadow: var(--sh-xs);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  transition: transform 200ms var(--t), box-shadow 200ms var(--t);
+  min-width:0;
+}
+.kpi:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--sh-md);
+}
+.kpi-icon{
+  width:44px; height:44px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px;
+  flex-shrink:0;
+}
+.kpi-icon.c-info{ background: var(--info-bg); color: var(--info); }
+.kpi-icon.c-danger{ background: var(--danger-bg); color: var(--danger); }
+.kpi-icon.c-ok{ background: var(--ok-bg); color: var(--ok); }
+.kpi-icon.c-warn{ background: var(--warn-bg); color: var(--warn); }
+.kpi-icon.c-brand{ background: var(--brand-soft); color: var(--brand); }
+.kpi-icon.c-gold{ background: var(--gold-soft); color: var(--gold-2); }
+.kpi-text{ min-width:0; flex:1; }
+.kpi-label{
+  font-size:12px;
+  color: var(--ink-3);
+  font-weight:500;
+  line-height:1.25;
+}
+.kpi-value{
+  font-family: var(--font-serif);
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  color: var(--ink-0);
+  font-variant-numeric: tabular-nums;
+  line-height:1.15;
+  margin-top:2px;
+}
+.kpi-sub{
+  font-size:11.5px;
+  color: var(--ink-3);
+  margin-top:2px;
+  line-height:1.3;
+}
+
+/* =========================================================
+   8. PAINÉIS
+   ========================================================= */
+.panel{
+  background: var(--paper-1);
+  border:1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-xs);
+  overflow:hidden;
+}
+.panel + .panel{ margin-top:20px; }
+.panel-head{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding: 16px 20px;
+  background: var(--paper-1);
+}
+.panel-head::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background: radial-gradient(280px 90px at 100% 0%, rgba(181,138,63,.14), transparent 70%);
+}
+.panel-head::after{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:1px;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent);
+  opacity:.35;
+}
+.panel-head-icon{
+  position:relative;
+  z-index:1;
+  width:42px; height:42px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  color:#f6efe2;
+  font-size:16px;
+  flex-shrink:0;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(0,0,0,.18);
+}
+.panel-head-icon.green{ background: linear-gradient(180deg, var(--brand), var(--brand-3)); }
+.panel-head-icon.gold{ background: linear-gradient(180deg, var(--gold), var(--gold-2)); }
+.panel-head-icon.info{ background: linear-gradient(180deg, var(--info), #24435c); }
+.panel-head-text{
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+.panel-head h2{
+  font-family: var(--font-serif);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color: var(--ink-0);
+  margin:0;
+  line-height:1.25;
+}
+.panel-head p{
+  margin:2px 0 0;
+  font-size:12.5px;
+  color: var(--ink-2);
+  line-height:1.35;
+}
+.panel-body{ padding: 18px 20px 20px; }
+
+/* Grids internos */
+.dash-grid{
+  display:grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap:16px;
+}
+
+/* =========================================================
+   9. LISTAS / GRÁFICOS
+   ========================================================= */
+.rank-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+.rank-list li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding: 10px 0;
+  border-bottom:1px solid var(--line-1);
+  font-size:13px;
+}
+.rank-list li:last-child{ border-bottom:none; }
+.rank-name-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.rank-badge{
+  width:22px; height:22px;
+  border-radius:50%;
+  background: var(--danger-bg);
+  color: var(--danger);
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-mono);
+  font-size:10.5px;
+  font-weight:700;
+  flex-shrink:0;
+  font-variant-numeric: tabular-nums;
+}
+.rank-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color: var(--ink-1);
+  font-weight:500;
+}
+.rank-date{
+  color: var(--danger);
+  font-weight:600;
+  font-size:11.5px;
+  white-space:nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.chart-row:last-child{ margin-bottom:0; }
+.chart-track{
+  flex:1;
+  background: var(--paper-3);
+  border-radius: var(--r-full);
+  height:18px;
+  overflow:hidden;
+  display:flex;
+  border:1px solid var(--line-1);
+}
+.chart-seg{
+  height:100%;
+  transition: width 400ms var(--t);
+  min-width:2px;
+}
+.chart-label{
+  width:150px;
+  flex-shrink:0;
+  font-size:12px;
+  color: var(--ink-2);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.chart-value{
+  width:40px;
+  text-align:right;
+  font-size:12.5px;
+  font-weight:700;
+  color: var(--brand-text);
+  flex-shrink:0;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap: 8px 16px;
+  font-size:12px;
+  color: var(--ink-2);
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed var(--line-2);
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.legend-dot{
+  width:10px; height:10px;
+  border-radius:3px;
+  display:inline-block;
+  flex-shrink:0;
+}
+
+/* Categorias */
+.cat-grid{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:14px;
+}
+.cat-card{
+  position:relative;
+  background: var(--paper-1);
+  border:1px solid var(--line-1);
+  border-radius: var(--r);
+  padding: 16px 16px 16px 20px;
+  box-shadow: var(--sh-xs);
+  overflow:hidden;
+  transition: transform 200ms var(--t), box-shadow 200ms var(--t);
+}
+.cat-card:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--sh-md);
+}
+.cat-card::before{
+  content:'';
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width:3px;
+  background: var(--cat-color, var(--brand));
+}
+.cat-card h3{
+  font-family: var(--font-serif);
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color: var(--ink-0);
+  margin:0 0 6px;
+}
+.cat-card .total{
+  font-family: var(--font-serif);
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color: var(--ink-0);
+  line-height:1;
+  margin-bottom:12px;
+  font-variant-numeric: tabular-nums;
+}
+.cat-row{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:11.5px;
+  padding:3px 0;
+  color: var(--ink-2);
+}
+.cat-row b{
+  color: var(--ink-0);
+  font-variant-numeric: tabular-nums;
+  font-weight:700;
+}
+
+/* =========================================================
+   10. INPUTS, SELECTS, BOTÕES
+   ========================================================= */
+.input, .select{
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border:1px solid var(--line-1);
+  background: var(--paper-1);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size:13px;
+  transition: border-color 180ms var(--t), box-shadow 180ms var(--t), background-color 180ms var(--t);
+}
+.input{ min-width:220px; }
+.input::placeholder{ color: var(--ink-3); }
+.input:focus, .select:focus{
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.select{
+  -webkit-appearance:none;
+  appearance:none;
+  padding-right:34px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2379808f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;
+  background-position: right 12px center;
+  cursor:pointer;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding: 9px 15px;
+  border-radius: var(--r-sm);
+  border:1px solid transparent;
+  font-family: var(--font-sans);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  transition: all 180ms var(--t);
+  line-height:1.15;
+}
+.btn > i{ font-size:11px; }
+.btn-primary{
+  background: var(--brand);
+  border-color: var(--brand);
+  color:#f6efe2;
+  box-shadow: 0 1px 2px rgba(44,90,62,.22);
+}
+.btn-primary:hover{ background: var(--brand-2); border-color: var(--brand-2); }
+.btn-gold{
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--brand-2);
+  box-shadow: 0 1px 2px rgba(181,138,63,.25);
+}
+.btn-gold:hover{ background: var(--gold-2); border-color: var(--gold-2); }
+.btn-ghost{
+  background: rgba(255,255,255,.08);
+  border-color: rgba(246,239,226,.20);
+  color:#f6efe2;
+}
+.btn-ghost:hover{ background: rgba(255,255,255,.16); border-color: rgba(246,239,226,.32); }
+.btn-outline{
+  background: var(--paper-1);
+  border-color: var(--line-1);
+  color: var(--ink-1);
+}
+.btn-outline:hover{ background: var(--paper-2); border-color: var(--line-2); }
+.btn-danger{
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
+  color: var(--danger);
+}
+.btn-danger:hover{ background: var(--danger); border-color: var(--danger); color:#fff; }
+
+/* =========================================================
+   11. TABELA
+   ========================================================= */
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: var(--paper-2);
+  border:1px solid var(--line-1);
+  color: var(--ink-2);
+  font-size:11.5px;
+  font-weight:500;
+  font-variant-numeric: tabular-nums;
+  white-space:nowrap;
+}
+
+.table-scroll{
+  overflow:auto;
+  border-radius: var(--r);
+  border:1px solid var(--line-1);
+  max-height:640px;
+}
+.tab-table{
+  width:100%;
+  min-width:1000px;
+  border-collapse: separate;
+  border-spacing:0;
+  font-size:13px;
+}
+.tab-table thead th{
+  position:sticky;
+  top:0;
+  z-index:3;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-align:left;
+  padding: 11px 12px;
+  border-bottom:1px solid var(--line-1);
+  white-space:nowrap;
+}
+.tab-table thead th.col-name{
+  position:sticky;
+  left:0; top:0;
+  z-index:4;
+  min-width:260px;
+  background: var(--paper-2);
+}
+.tab-table tbody td{
+  padding: 8px 12px;
+  border-bottom:1px solid var(--line-1);
+  vertical-align:middle;
+  background: var(--paper-1);
+  transition: background-color 150ms var(--t);
+}
+.tab-table tbody tr:last-child td{ border-bottom:none; }
+.tab-table tbody tr:hover td{ background: var(--paper-2); }
+.tab-table tbody td.col-name{
+  position:sticky;
+  left:0;
+  z-index:2;
+  background: var(--paper-1);
+  font-weight:600;
+  color: var(--ink-0);
+  min-width:260px;
+}
+.tab-table tbody tr:hover td.col-name{ background: var(--paper-2); }
+
+.tab-table thead th.col-highlight{ background: var(--gold-soft); color: var(--gold-2); }
+.tab-table tbody td.col-highlight{ background: var(--gold-soft); }
+.tab-table tbody tr:hover td.col-highlight{ background: var(--gold-soft); filter: brightness(.98); }
+
+.tab-table th:last-child, .tab-table td:last-child{ width:52px; text-align:center; }
+
+.person-meta{
+  font-family: var(--font-mono);
+  font-size:11px;
+  color: var(--ink-3);
+  font-weight:400;
+  margin-top:2px;
+  letter-spacing:.02em;
+}
+
+/* Inputs e selects dentro da tabela */
+.cell-edit{
+  width:100%;
+  min-width:110px;
+  padding: 7px 9px;
+  border-radius:6px;
+  border:1px solid transparent;
+  background: var(--paper-2);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size:12.5px;
+  transition: all 180ms var(--t);
+}
+.cell-edit:focus{
+  outline: none;
+  border-color: var(--gold);
+  background: var(--paper-1);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.cell-edit.progr-edit{
+  text-align:center;
+  font-family: var(--font-mono);
+  letter-spacing:.04em;
+  font-variant-numeric: tabular-nums;
+}
+.cell-edit.progr-edit.invalido{
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.cell-status{
+  width:100%;
+  padding: 7px 10px;
+  border-radius:6px;
+  border:1px solid transparent;
+  font-family: var(--font-sans);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-align:center;
+  text-align-last:center;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+  transition: all 180ms var(--t);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+.cell-status:focus{
+  outline:none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.cell-status:disabled, .cell-edit:disabled{ opacity:.55; cursor:wait; }
+
+.st-vencida{ background: var(--danger-bg); color: var(--danger); }
+.st-andamento{ background: var(--ok-bg); color: var(--ok); }
+.st-teto{ background: var(--gold-soft); color: var(--gold-2); }
+.st-sem{ background: var(--paper-3); color: var(--ink-3); }
+.st-nivel-assistente{ background: var(--paper-3); color: var(--ink-2); }
+.st-nivel-adjunto{ background: var(--info-bg); color: var(--info); }
+.st-nivel-associado{ background: var(--brand-soft); color: var(--brand-text); }
+.st-nivel-titular{ background: var(--gold-soft); color: var(--gold-2); }
+
+.row-del{
+  border:none;
+  background:transparent;
+  color: var(--ink-3);
+  cursor:pointer;
+  font-size:13px;
+  padding: 6px 8px;
+  border-radius:6px;
+  transition: all 180ms var(--t);
+  line-height:1;
+}
+.row-del:hover{
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.empty-state{
+  padding: 40px 20px;
+  text-align:center;
+  color: var(--ink-3);
+  font-size:13px;
+}
+
+/* =========================================================
+   12. MODAIS
+   ========================================================= */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background: rgba(19,24,32,.5);
+  backdrop-filter: blur(2px);
+  animation: fadeIn 180ms var(--t);
+}
+.modal-backdrop.open{ display:flex; }
+.modal{
+  background: var(--paper-1);
+  border:1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  max-width:440px;
+  width:100%;
+  box-shadow: var(--sh-md);
+  overflow:hidden;
+  animation: slideUp 220ms var(--t);
+}
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+@keyframes slideUp{ from{opacity:0; transform: translateY(8px);} to{opacity:1; transform:translateY(0);} }
+.modal-head{
+  padding: 18px 20px 14px;
+  border-bottom:1px solid var(--line-1);
+}
+.modal-head h3{
+  margin:0;
+  font-family: var(--font-serif);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color: var(--ink-0);
+}
+.modal-body{ padding: 18px 20px; }
+.modal-body label{
+  display:block;
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--ink-3);
+  margin: 0 0 8px;
+}
+.modal-body input[type=text]{
+  width:100%;
+  padding: 11px 14px;
+  border:1px solid var(--line-1);
+  border-radius: var(--r-sm);
+  background: var(--paper-1);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size:13.5px;
+  transition: all 180ms var(--t);
+}
+.modal-body input[type=text]:focus{
+  outline:none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.modal-body p{
+  margin:0;
+  font-size:13.5px;
+  color: var(--ink-2);
+  line-height:1.5;
+}
+.modal-body p b{ color: var(--ink-0); }
+.modal-foot{
+  padding: 14px 20px;
+  background: var(--paper-2);
+  border-top:1px solid var(--line-1);
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+}
+
+/* =========================================================
+   13. TOASTS
+   ========================================================= */
+#toastHost{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  z-index:200;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  padding: 11px 16px 11px 14px;
+  border-radius: var(--r-sm);
+  background: var(--brand-2);
+  color:#f6efe2;
+  font-size:13px;
+  font-weight:500;
+  border-left:3px solid var(--gold);
+  box-shadow: var(--sh-md);
+  max-width:340px;
+  animation: slideIn 220ms var(--t);
+  transition: opacity 300ms var(--t);
+}
+.toast.warn{ background: var(--gold-2); color:#faf7f1; }
+.toast.err{ background: var(--danger); color:#fff; border-left-color:#f7e2e2; }
+@keyframes slideIn{
+  from{ transform: translateX(16px); opacity:0; }
+  to{ transform: translateX(0); opacity:1; }
+}
+
+/* =========================================================
+   14. RODAPÉ
+   ========================================================= */
+footer.app-footer{
+  padding: 22px 28px 34px;
+  text-align:center;
+  font-size:11.5px;
+  color: var(--ink-3);
+  border-top:1px solid var(--line-1);
+  background: var(--paper-0);
+}
+footer.app-footer b{ color: var(--ink-2); font-weight:600; }
+
+/* =========================================================
+   15. RESPONSIVO
+   ========================================================= */
+@media (max-width:1100px){
+  .dash-grid{ grid-template-columns:1fr; }
+  .cat-grid{ grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width:900px){
+  .layout{
+    grid-template-columns:1fr;
+    padding: 18px 18px 60px;
+    gap:18px;
+  }
+  .sidebar{
+    position:static;
+    padding:12px;
+  }
+  .side-nav{
+    flex-direction:row;
+    overflow-x:auto;
+    padding-bottom:2px;
+  }
+  .nav-item{ flex:0 0 auto; width:auto; }
+  .nav-item .nav-label{ white-space:nowrap; }
+  .nav-item.active::before{
+    left:8px; right:8px; top:auto; bottom:0;
+    width:auto; height:2px;
+    border-radius:2px 2px 0 0;
+  }
+  .kpis{ grid-template-columns: repeat(2,1fr); }
+  .header-inner{ padding: 18px; }
+  .subbar-inner{ padding: 12px 18px; }
+  .progress-block{ margin-left:0; max-width:none; }
+}
+@media (max-width:760px){
+  .titles h1{ font-size:19px; }
+  .crest{ width:46px; height:46px; border-radius:12px; font-size:13px; }
+  .meta-row{ gap:14px; }
+  .chart-label{ width:110px; font-size:11px; }
+  .cat-grid{ grid-template-columns: 1fr 1fr; }
+}
+@media (max-width:420px){
+  .kpis{ grid-template-columns:1fr; }
+  .cat-grid{ grid-template-columns:1fr; }
+  .header-actions{ width:100%; }
+  .header-actions .btn{ flex:1; justify-content:center; }
+  .content{ gap:14px; }
+  .panel-body{ padding: 14px 14px 16px; }
+  .hero{ padding: 18px 18px 20px; }
+  .hero h2{ font-size:19px; }
+  .hero-icon{ font-size:110px; }
+}
+
+/* =========================================================
+   16. PRINT
+   ========================================================= */
+@media print{
+  header.app-header,
+  .sidebar,
+  .toolbar,
+  .row-del,
+  footer.app-footer,
+  #toastHost,
+  .modal-backdrop{ display:none !important; }
+
+  body{ background:#fff; color:#000; }
+  .layout{ display:block; padding:0; max-width:none; }
+  .tab-panel{ display:block !important; page-break-inside:auto; margin-bottom:24px; }
+  .tab-panel::before{
+    content: attr(data-title);
+    display:block;
+    font-family: var(--font-serif);
+    font-size:18px;
+    font-weight:600;
+    margin: 12px 0 12px;
+    padding-bottom:6px;
+    border-bottom:2px solid #000;
+  }
+  .panel, .kpi, .cat-card{ break-inside: avoid; box-shadow:none !important; }
+  .table-scroll{ max-height:none; overflow:visible; }
+  .cell-edit, .cell-status{
+    background: transparent !important;
+    border: none !important;
+    color:#000 !important;
+    padding:0 !important;
+  }
+  .panel-head::before{ display:none; }
+}
+</style>
+
+<style>
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme=dark]{
+ color-scheme:light;
+ --paper-0:#F5F8F3;--paper-1:#FFFFFF;--paper-2:#ECF2E8;--paper-3:#D9E4D2;
+ --ink-0:#0C1A10;--ink-1:#1B2A1E;--ink-2:#46584A;--ink-3:#7B8A7E;
+ --line-1:#D9E3D3;--line-2:#B9C7B2;--brand:#2F6B4F;--brand-2:#1B4332;--brand-3:#173A2A;--brand-soft:#DCEFE2;--brand-text:#173A2A;--brand-glow:rgba(47,107,79,.28);
+ --gold:#D4A017;--gold-2:#B3860F;--gold-soft:#FBEFC9;--ok:#2F6B4F;--ok-bg:#DCEFE2;--warn:#8A6508;--warn-bg:#FBEFC9;--danger:#B03A3A;--danger-bg:#F7E0E0;--info:#2F6B4F;--info-bg:#ECF2E8;
+ --paper:#F5F8F3;--card:#FFFFFF;--alt:#ECF2E8;--line:#D9E3D3;--forest:#2F6B4F;--forest-d:#1B4332;--soft:#46584A;--muted:#7B8A7E;
+ --p0:#F5F8F3;--p1:#FFFFFF;--p2:#ECF2E8;--p3:#D9E4D2;--i0:#0C1A10;--i1:#1B2A1E;--i2:#46584A;--i3:#7B8A7E;--l1:#D9E3D3;--l2:#B9C7B2;--br:#2F6B4F;--br2:#1B4332;--bs:#DCEFE2;--go:#D4A017;--gs:#FBEFC9;--okb:#DCEFE2;--wa:#8A6508;--wab:#FBEFC9;--da:#B03A3A;--dab:#F7E0E0;
+}
+html,body{background:var(--paper-0,#F5F8F3);color:var(--ink-1,#1B2A1E);font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--ink-0,#0C1A10)}
+::selection{background:#FBEFC9;color:#0C1A10}:focus-visible{outline:2px solid #D4A017!important;outline-offset:2px!important}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#B9C7B2;border-radius:999px}
+button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
+.card,.panel,.kpi,.modal,.modal-content,.dialog,.table-wrap,.table-container,.sidebar,.filter-card,.stat-card,.metric-card,.section-card,.content-card,.surface,.sheet,.drawer{background-color:#FFFFFF;border-color:#D9E3D3}
+.app-header,.header,.topbar,.hero,.page-header{background-color:#1B4332;color:#F3F8F1}
+.app-header h1,.header h1,.topbar h1,.hero h1,.page-header h1{color:#F3F8F1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>header.app-header::before,
+.hero::before,
+.panel-head::before{background-image:none!important}</style>
+</head>
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <div class="crest" aria-hidden="true">SSN</div>
+      <div class="titles">
+        <h1>
+          Acompanhamento Funcional Docente
+          <span class="badge-gold">SSN · UFF</span>
+        </h1>
+        <div class="subtitle">Departamento de Serviço Social de Niterói · <b>Universidade Federal Fluminense</b></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="stamp" id="statusStamp">conectando à planilha…</span>
+      <button class="btn btn-ghost" id="btnExport" type="button" aria-label="Baixar planilha em Excel">
+        <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Baixar Excel
+      </button>
+      <button class="btn btn-gold" id="btnAddPerson" type="button" aria-label="Adicionar docente">
+        <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Adicionar docente
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     SUBBAR (metadados + progresso)
+     ========================================================= -->
+<div class="subbar">
+  <div class="subbar-inner">
+    <div class="meta-row">
+      <div class="meta">
+        <i class="fa-solid fa-users" aria-hidden="true"></i>
+        <span class="meta-label">Docentes</span>
+        <span class="meta-val" id="metaTotal">—</span>
+      </div>
+      <div class="meta">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <span class="meta-label">Vencidas</span>
+        <span class="meta-val" id="metaVencidas">—</span>
+      </div>
+      <div class="meta">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <span class="meta-label">Em dia</span>
+        <span class="meta-val" id="metaEmDia">—</span>
+      </div>
+      <div class="meta">
+        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+        <span class="meta-label">Atualizado</span>
+        <span class="meta-val" id="metaHora">—</span>
+      </div>
+    </div>
+    <div class="progress-block">
+      <span class="progress-label">Regularidade</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     LAYOUT
+     ========================================================= -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="side-filter">
+      <div class="side-filter-label">Filtrar categoria</div>
+      <div class="pill-grid" role="group" aria-label="Filtrar por categoria">
+        <button class="pill active" data-filter-cat="" type="button">Todas</button>
+        <button class="pill" data-filter-cat="ASSISTENTE" type="button">Assistente</button>
+        <button class="pill" data-filter-cat="ADJUNTO" type="button">Adjunto</button>
+        <button class="pill" data-filter-cat="ASSOCIADO" type="button">Associado</button>
+        <button class="pill" data-filter-cat="TITULAR" type="button">Titular</button>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="Navegação principal">
+      <button class="nav-item active" data-tab="visao" type="button">
+        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+        <span class="nav-label">Visão Geral</span>
+        <span class="nav-count" id="countVisao">0</span>
+      </button>
+      <button class="nav-item" data-tab="categoria" type="button">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        <span class="nav-label">Por Categoria</span>
+        <span class="nav-count" id="countCat">4</span>
+      </button>
+      <button class="nav-item" data-tab="quadro" type="button">
+        <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+        <span class="nav-label">Quadro Completo</span>
+        <span class="nav-count" id="countQuadro">0/0</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="content">
+
+    <!-- HERO -->
+    <section class="hero" aria-live="polite">
+      <i class="fa-solid fa-graduation-cap hero-icon" aria-hidden="true"></i>
+      <div class="hero-content">
+        <h2 id="heroTitle">Carregando…</h2>
+        <p id="heroText">Buscando dados da planilha institucional.</p>
+      </div>
+    </section>
+
+    <!-- ABA: QUADRO COMPLETO -->
+    <section class="tab-panel active" id="panel-quadro" data-title="Quadro Completo">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-icon green"><i class="fa-solid fa-table-list" aria-hidden="true"></i></div>
+          <div class="panel-head-text">
+            <h2>Quadro docente</h2>
+            <p>Clique em qualquer campo para editar — grava direto na planilha.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <input class="input" id="searchInput" type="text" placeholder="Buscar por nome…" aria-label="Buscar docente">
+            <select class="select" id="filtroVencimento" aria-label="Filtrar por vencimento">
+              <option value="">Todos os status</option>
+            </select>
+            <span style="flex:1;"></span>
+            <span class="chip" id="rowCount">—</span>
+          </div>
+          <div class="table-scroll">
+            <table class="tab-table" id="mainTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: VISÃO GERAL -->
+    <section class="tab-panel active" id="panel-visao" data-title="Visão Geral">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="dash-grid" style="margin-top:20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-icon green"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+            <div class="panel-head-text">
+              <h2>Progressões vencidas</h2>
+              <p>Ordenadas da mais antiga para a mais recente — por onde começar.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <ul class="rank-list" id="rankList"></ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-icon gold"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+            <div class="panel-head-text">
+              <h2>Distribuição por status</h2>
+              <p>Proporção do quadro em cada situação.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="statusChart"></div>
+            <div class="legend" id="statusLegend"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: POR CATEGORIA -->
+    <section class="tab-panel" id="panel-categoria" data-title="Por Categoria">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-icon gold"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
+          <div class="panel-head-text">
+            <h2>Índices por categoria da carreira</h2>
+            <p>Assistente, Adjunto, Associado e Titular — quantos docentes e em que situação de progressão.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-icon green"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div>
+          <div class="panel-head-text">
+            <h2>Comparecimento por nível</h2>
+            <p>Quantos docentes em cada nível específico da carreira (nível atual).</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="nivelChart"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- =========================================================
+     RODAPÉ
+     ========================================================= -->
+<footer class="app-footer">
+  Dados lidos e gravados em tempo real na planilha <b>“Acompanhamento Funcional Docente”</b> · SSN/UFF
+</footer>
+
+<!-- =========================================================
+     MODAIS
+     ========================================================= -->
+<div class="modal-backdrop" id="modalPerson" role="dialog" aria-modal="true" aria-labelledby="modalPersonTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalPersonTitle">Adicionar docente</h3></div>
+    <div class="modal-body">
+      <label for="pName">Nome completo</label>
+      <input type="text" id="pName" placeholder="Ex.: MARIA DA SILVA (SIAPE 1234567)">
+      <p style="margin-top:8px; font-size:11.5px; color:var(--ink-3);">
+        O número SIAPE pode ser incluído entre parênteses. Ele é armazenado na planilha, mas não aparece na visualização da dashboard.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-modal="modalPerson" type="button">Cancelar</button>
+      <button class="btn btn-primary" id="btnSavePerson" type="button">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalRemove" role="dialog" aria-modal="true" aria-labelledby="modalRemoveTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalRemoveTitle">Remover docente</h3></div>
+    <div class="modal-body">
+      <p>Remover <b id="removeName"></b> e toda a linha dela na planilha? Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-modal="modalRemove" type="button">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmRemove" type="button">Remover</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost" aria-live="polite"></div>
+
+<!-- =========================================================
+     JS
+     ========================================================= -->
+<script>
+(function(){
+"use strict";
+
+/* ---------- Constantes ---------- */
+const STATUS_CLASS = {
+  "VENCIDA":"st-vencida",
+  "EM ANDAMENTO":"st-andamento",
+  "TETO":"st-teto",
+  "SEM INFORMAÇÕES":"st-sem"
+};
+const STATUS_COLOR = {
+  "VENCIDA":"var(--danger)",
+  "EM ANDAMENTO":"var(--ok)",
+  "TETO":"var(--gold)",
+  "SEM INFORMAÇÕES":"var(--ink-3)"
+};
+const CATEGORIAS = ["ASSISTENTE","ADJUNTO","ASSOCIADO","TITULAR"];
+const CAT_COLORS = {
+  ASSISTENTE: "var(--ink-3)",
+  ADJUNTO:    "var(--info)",
+  ASSOCIADO:  "var(--brand)",
+  TITULAR:    "var(--gold-2)"
+};
+
+/* ---------- Helpers ---------- */
+function statusClass(v){ return STATUS_CLASS[v] || "st-sem"; }
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+/* ---------------------------------------------------------
+   MASCARAMENTO DO SIAPE
+   Remove da EXIBIÇÃO o trecho do SIAPE, mantendo o valor
+   original (com SIAPE) na planilha e nas chaves de dados.
+   Formatos cobertos:
+     "NOME (SIAPE 1234567)"
+     "NOME (SIAPE: 1234567)"
+     "NOME [SIAPE 1234567]"
+     "NOME - SIAPE 1234567"
+     "NOME - SIAPE: 1234567"
+     "NOME SIAPE 1234567"
+   --------------------------------------------------------- */
+function nomeVisivel(nome){
+  return String(nome == null ? "" : nome)
+    // (SIAPE ...) ou [SIAPE ...]
+    .replace(/\s*[\(\[]\s*SIAPE\b[^\)\]]*[\)\]]/gi, "")
+    // - SIAPE ... (no final)
+    .replace(/\s*[-–—]\s*SIAPE\b[^\n]*$/gi, "")
+    // SIAPE ... solto no final
+    .replace(/\s*\bSIAPE\b[:\s]*\d+\s*$/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function normName(s){
+  return (s||"")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\([^)]*\)/g,"")
+    .replace(/\s+/g," ")
+    .trim()
+    .toUpperCase();
+}
+function categoria(nivel){
+  const t = (nivel||"").toUpperCase();
+  if(t.startsWith("ASSISTENTE")) return "ASSISTENTE";
+  if(t.startsWith("ADJUNTO"))    return "ADJUNTO";
+  if(t.startsWith("ASSOCIADO"))  return "ASSOCIADO";
+  if(t.startsWith("TITULAR"))    return "TITULAR";
+  return "OUTRO";
+}
+function nivelClass(nivel){
+  const cat = categoria(nivel);
+  if(cat === "ASSISTENTE") return "st-nivel-assistente";
+  if(cat === "ADJUNTO")    return "st-nivel-adjunto";
+  if(cat === "ASSOCIADO")  return "st-nivel-associado";
+  if(cat === "TITULAR")    return "st-nivel-titular";
+  return "st-sem";
+}
+function normalizarMesAno(v){
+  const s = String(v||"").trim();
+  if(s === "") return "";
+  const m = s.match(/^(\d{1,2})\/(\d{4})$/);
+  if(!m) return null;
+  const mes = parseInt(m[1],10);
+  if(mes < 1 || mes > 12) return null;
+  return String(mes).padStart(2,"0") + "/" + m[2];
+}
+function parseMesAno(s){
+  const m = String(s||"").match(/(\d{1,2})\/(\d{4})/);
+  if(!m) return null;
+  return parseInt(m[2],10)*12 + parseInt(m[1],10);
+}
+function call(fn, ...args){
+  return new Promise((resolve, reject) => {
+    if(typeof google === "undefined" || !google.script || !google.script.run){
+      reject(new Error("Ambiente Google Apps Script não disponível."));
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)[fn](...args);
+  });
+}
+function setStatus(text, kind){
+  const el = document.getElementById("statusStamp");
+  if(!el) return;
+  el.textContent = text;
+  el.classList.remove("err","warn","ok");
+  if(kind) el.classList.add(kind);
+}
+function toast(msg, kind){
+  const host = document.getElementById("toastHost");
+  const t = document.createElement("div");
+  t.className = "toast" + (kind ? " " + kind : "");
+  t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = "0";
+    setTimeout(() => t.remove(), 320);
+  }, 3600);
+}
+function agora(){
+  return new Date().toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+}
+
+/* ---------- Estado ---------- */
+let dados = { docentes: [], vencimentoOptions: [], nivelOptions: [] };
+let searchTerm = "";
+let filtroStatus = "";
+let filtroCategoria = "";
+
+function docentesFiltrados(){
+  if(!filtroCategoria) return dados.docentes;
+  return dados.docentes.filter(p => categoria(p.nivelAtual) === filtroCategoria);
+}
+
+/* ---------- Bootstrap ---------- */
+async function iniciar(){
+  setStatus("carregando…");
+  try{
+    dados = await call("getDados");
+    setStatus("sincronizado · " + agora());
+    renderFiltros();
+    renderAll();
+  }catch(e){
+    setStatus("erro ao conectar", "err");
+    toast("Erro ao carregar: " + e.message, "err");
+  }
+}
+
+/* ---------- Navegação (tabs) ---------- */
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const tab = item.getAttribute("data-tab");
+    document.querySelectorAll(".nav-item").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    item.classList.add("active");
+    document.getElementById("panel-" + tab).classList.add("active");
+  });
+});
+
+/* ---------- Filtro de categoria ---------- */
+document.querySelectorAll(".pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    filtroCategoria = pill.getAttribute("data-filter-cat") || "";
+    renderAll();
+  });
+});
+
+/* ---------- Render geral ---------- */
+function renderAll(){
+  renderSubbar();
+  renderHero();
+  renderStats();
+  renderRanking();
+  renderStatusChart();
+  renderCategorias();
+  renderNivelChart();
+  renderTable();
+  renderNavCounts();
+}
+
+/* ---------- Subbar ---------- */
+function renderSubbar(){
+  const total = dados.docentes.length;
+  const vencidas = dados.docentes.filter(p => p.vencimento === "VENCIDA").length;
+  const emDia = total - vencidas;
+  const pct = total ? Math.round(emDia / total * 100) : 0;
+
+  document.getElementById("metaTotal").textContent = total;
+  document.getElementById("metaVencidas").textContent = vencidas;
+  document.getElementById("metaEmDia").textContent = emDia;
+  document.getElementById("metaHora").textContent = agora();
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+/* ---------- Hero ---------- */
+function renderHero(){
+  const base = docentesFiltrados();
+  const vencidas = base.filter(p => p.vencimento === "VENCIDA").length;
+  const ctx = filtroCategoria
+    ? "categoria " + filtroCategoria.charAt(0) + filtroCategoria.slice(1).toLowerCase()
+    : "quadro docente";
+
+  const title = document.getElementById("heroTitle");
+  const text  = document.getElementById("heroText");
+
+  if(vencidas > 0){
+    title.textContent = vencidas + (vencidas === 1 ? " progressão vencida" : " progressões vencidas");
+    text.textContent =
+      "Existem " + vencidas + " " + (vencidas === 1 ? "caso que exige" : "casos que exigem") +
+      " providência imediata no " + ctx + ". Consulte o ranking ao lado para priorizar a fila.";
+  } else {
+    title.textContent = "Tudo em ordem por aqui";
+    text.textContent =
+      "Nenhuma progressão vencida no " + ctx +
+      " no momento. Acompanhe os próximos vencimentos pelas datas indicadas nos painéis abaixo.";
+  }
+}
+
+/* ---------- KPIs ---------- */
+function renderStats(){
+  const base = docentesFiltrados();
+  const total = base.length;
+  const contagem = {};
+  base.forEach(p => {
+    const v = p.vencimento || "SEM INFORMAÇÕES";
+    contagem[v] = (contagem[v] || 0) + 1;
+  });
+  const vencidas  = contagem["VENCIDA"] || 0;
+  const andamento = contagem["EM ANDAMENTO"] || 0;
+  const teto      = contagem["TETO"] || 0;
+  const pctVencida = total ? Math.round(vencidas / total * 100) : 0;
+
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-icon c-info"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+      <div class="kpi-text">
+        <div class="kpi-label">Total de docentes</div>
+        <div class="kpi-value">${total}</div>
+        <div class="kpi-sub">no quadro atual</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon c-danger"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+      <div class="kpi-text">
+        <div class="kpi-label">Progressões vencidas</div>
+        <div class="kpi-value">${vencidas}</div>
+        <div class="kpi-sub">${pctVencida}% do quadro — prioridade</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon c-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+      <div class="kpi-text">
+        <div class="kpi-label">Em andamento</div>
+        <div class="kpi-value">${andamento}</div>
+        <div class="kpi-sub">dentro do prazo</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon c-warn"><i class="fa-solid fa-arrow-up-right-dots" aria-hidden="true"></i></div>
+      <div class="kpi-text">
+        <div class="kpi-label">No teto da carreira</div>
+        <div class="kpi-value">${teto}</div>
+        <div class="kpi-sub">Titular · D1 · sem próxima</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- Ranking ---------- */
+function renderRanking(){
+  const vencidas = docentesFiltrados()
+    .filter(p => p.vencimento === "VENCIDA")
+    .map(p => ({
+      p,
+      ord: parseMesAno(p.proximaProgr) ?? parseMesAno(p.ultimaProgr) ?? 999999
+    }))
+    .sort((a,b) => a.ord - b.ord)
+    .slice(0, 10);
+
+  const list = document.getElementById("rankList");
+  if(vencidas.length === 0){
+    list.innerHTML = `<div class="empty-state">Nenhuma progressão vencida no momento.</div>`;
+    return;
+  }
+  list.innerHTML = vencidas.map((r, i) => `
+    <li>
+      <span class="rank-name-wrap">
+        <span class="rank-badge">${i + 1}</span>
+        <span class="rank-name">${escapeHtml(nomeVisivel(r.p.nome))}</span>
+      </span>
+      <span class="rank-date">próx.: ${escapeHtml(r.p.proximaProgr || "—")}</span>
+    </li>`).join("");
+}
+
+/* ---------- Distribuição por status ---------- */
+function renderStatusChart(){
+  const base = docentesFiltrados();
+  const total = base.length || 1;
+  const contagem = {};
+  dados.vencimentoOptions.forEach(v => contagem[v] = 0);
+  base.forEach(p => {
+    const v = p.vencimento || "SEM INFORMAÇÕES";
+    contagem[v] = (contagem[v] || 0) + 1;
+  });
+
+  const track = dados.vencimentoOptions.map(v => {
+    const pct = Math.round((contagem[v] || 0) / total * 100);
+    if(pct <= 0) return "";
+    return `<div class="chart-seg" style="width:${pct}%;background:${STATUS_COLOR[v] || 'var(--ink-3)'}" title="${escapeHtml(v)}: ${contagem[v]}"></div>`;
+  }).join("");
+
+  document.getElementById("statusChart").innerHTML = `
+    <div class="chart-row" style="margin-bottom:0;">
+      <div class="chart-track" style="height:26px;">
+        ${track || `<div style="flex:1;background:var(--paper-3);"></div>`}
+      </div>
+    </div>`;
+
+  document.getElementById("statusLegend").innerHTML = dados.vencimentoOptions.map(v =>
+    `<span class="legend-item">
+       <span class="legend-dot" style="background:${STATUS_COLOR[v] || 'var(--ink-3)'}"></span>
+       ${escapeHtml(v)} (${contagem[v] || 0})
+     </span>`).join("");
+}
+
+/* ---------- Categorias ---------- */
+function renderCategorias(){
+  const grid = document.getElementById("catGrid");
+  grid.innerHTML = CATEGORIAS.map(cat => {
+    const people = dados.docentes.filter(p => categoria(p.nivelAtual) === cat);
+    const contagem = {};
+    dados.vencimentoOptions.forEach(v => contagem[v] = 0);
+    people.forEach(p => {
+      const v = p.vencimento || "SEM INFORMAÇÕES";
+      contagem[v] = (contagem[v] || 0) + 1;
+    });
+    return `
+      <div class="cat-card" style="--cat-color:${CAT_COLORS[cat]}">
+        <h3>${cat.charAt(0) + cat.slice(1).toLowerCase()}</h3>
+        <div class="total">${people.length}</div>
+        ${dados.vencimentoOptions.map(v => `
+          <div class="cat-row">
+            <span>${escapeHtml(v)}</span>
+            <b style="color:${STATUS_COLOR[v] || 'var(--ink-3)'}">${contagem[v] || 0}</b>
+          </div>`).join("")}
+      </div>`;
+  }).join("");
+}
+
+/* ---------- Nível (gráfico) ---------- */
+function renderNivelChart(){
+  const base = docentesFiltrados();
+  const contagem = {};
+  base.forEach(p => {
+    const n = p.nivelAtual || "—";
+    contagem[n] = (contagem[n] || 0) + 1;
+  });
+  const entries = Object.entries(contagem).sort((a,b) => b[1] - a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  const html = entries.map(([nivel, qtd]) => {
+    const pct = Math.round(qtd / max * 100);
+    return `
+      <div class="chart-row">
+        <div class="chart-label" title="${escapeHtml(nivel)}">${escapeHtml(nivel)}</div>
+        <div class="chart-track">
+          <div class="chart-seg" style="width:${pct}%;background:linear-gradient(90deg, var(--brand), var(--gold));"></div>
+        </div>
+        <div class="chart-value">${qtd}</div>
+      </div>`;
+  }).join("");
+  document.getElementById("nivelChart").innerHTML =
+    html || `<div class="empty-state">Sem dados para exibir.</div>`;
+}
+
+/* ---------- Filtro de status ---------- */
+function renderFiltros(){
+  const sel = document.getElementById("filtroVencimento");
+  sel.innerHTML = `<option value="">Todos os status</option>` +
+    dados.vencimentoOptions.map(v =>
+      `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+}
+
+/* ---------- Tabela ---------- */
+function renderTable(){
+  const table = document.getElementById("mainTable");
+  const term = normName(searchTerm);
+
+  const head = `<thead><tr>
+    <th class="col-name">Docente</th>
+    <th>Nível atual</th>
+    <th>Próximo nível</th>
+    <th>Última progr.</th>
+    <th class="col-highlight">Próxima progr.</th>
+    <th>Vencimento</th>
+    <th></th>
+  </tr></thead>`;
+
+  const base = docentesFiltrados();
+  const linhas = base.filter(p => {
+    if(term && !normName(p.nome).includes(term)) return false;
+    if(filtroStatus && p.vencimento !== filtroStatus) return false;
+    return true;
+  }).sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+  let body = "<tbody>";
+  if(linhas.length === 0){
+    body += `<tr><td colspan="7"><div class="empty-state">Nenhum docente encontrado.</div></td></tr>`;
+  } else {
+    const nivelOpts = dados.nivelOptions || [];
+    linhas.forEach(p => {
+      // IMPORTANTE: o valor em data-nome mantém o SIAPE (identificador da planilha).
+      // A exibição usa nomeVisivel(), que remove o SIAPE visualmente.
+      const nomeExibicao = nomeVisivel(p.nome);
+      body += `
+        <tr data-nome="${escapeHtml(p.nome)}">
+          <td class="col-name">
+            ${escapeHtml(nomeExibicao)}
+          </td>
+          <td>
+            <select class="cell-status ${nivelClass(p.nivelAtual)}" data-campo="nivelAtual" aria-label="Nível atual">
+              <option value="" ${!p.nivelAtual ? "selected" : ""}>— selecione —</option>
+              ${p.nivelAtual && nivelOpts.indexOf(p.nivelAtual) === -1
+                ? `<option value="${escapeHtml(p.nivelAtual)}" selected>${escapeHtml(p.nivelAtual)}</option>` : ""}
+              ${nivelOpts.map(n => `<option value="${escapeHtml(n)}" ${n === p.nivelAtual ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <select class="cell-status ${nivelClass(p.proximoNivel)}" data-campo="proximoNivel" aria-label="Próximo nível">
+              <option value="" ${!p.proximoNivel ? "selected" : ""}>— selecione —</option>
+              ${p.proximoNivel && nivelOpts.indexOf(p.proximoNivel) === -1
+                ? `<option value="${escapeHtml(p.proximoNivel)}" selected>${escapeHtml(p.proximoNivel)}</option>` : ""}
+              ${nivelOpts.map(n => `<option value="${escapeHtml(n)}" ${n === p.proximoNivel ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <input class="cell-edit progr-edit" data-campo="ultimaProgr" value="${escapeHtml(p.ultimaProgr)}" placeholder="MM/AAAA" maxlength="7" aria-label="Última progressão">
+          </td>
+          <td class="col-highlight">
+            <input class="cell-edit progr-edit" data-campo="proximaProgr" value="${escapeHtml(p.proximaProgr)}" placeholder="MM/AAAA" maxlength="7" aria-label="Próxima progressão">
+          </td>
+          <td>
+            <select class="cell-status ${statusClass(p.vencimento)}" data-campo="vencimento" aria-label="Vencimento">
+              ${dados.vencimentoOptions.map(v =>
+                `<option value="${escapeHtml(v)}" ${v === p.vencimento ? "selected" : ""}>${escapeHtml(v)}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <button class="row-del" data-del-person="${escapeHtml(p.nome)}" title="Remover docente" aria-label="Remover docente">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </td>
+        </tr>`;
+    });
+  }
+  body += "</tbody>";
+  table.innerHTML = head + body;
+
+  document.getElementById("rowCount").textContent =
+    linhas.length + " de " + base.length + " docente(s)";
+
+  table.querySelectorAll("input.cell-edit").forEach(inp =>
+    inp.addEventListener("change", onFieldChange));
+  table.querySelectorAll("select.cell-status").forEach(sel =>
+    sel.addEventListener("change", onFieldChange));
+  table.querySelectorAll("[data-del-person]").forEach(btn =>
+    btn.addEventListener("click", () => askRemovePerson(btn.getAttribute("data-del-person"))));
+}
+
+/* ---------- Contadores da navegação ---------- */
+function renderNavCounts(){
+  const base = docentesFiltrados();
+  const total = base.length;
+  const full = dados.docentes.length;
+  document.getElementById("countVisao").textContent = total;
+  document.getElementById("countCat").textContent = CATEGORIAS.length;
+  const el = document.getElementById("countQuadro");
+  el.textContent = total + "/" + full;
+  el.classList.toggle("complete", total === full && full > 0);
+}
+
+/* ---------- Edição em linha ---------- */
+async function onFieldChange(e){
+  const el = e.target;
+  const row = el.closest("tr");
+  const nome = row.getAttribute("data-nome"); // NOME COMPLETO (com SIAPE) — chave da planilha
+  const campo = el.getAttribute("data-campo");
+  let novoValor = el.value;
+  const p = dados.docentes.find(x => x.nome === nome);
+  if(!p) return;
+  const anterior = p[campo];
+
+  if(campo === "ultimaProgr" || campo === "proximaProgr"){
+    const normalizado = normalizarMesAno(novoValor);
+    if(normalizado === null){
+      el.classList.add("invalido");
+      toast("Use o formato MM/AAAA (ex.: 03/2027), ou deixe em branco.", "warn");
+      el.value = anterior;
+      return;
+    }
+    el.classList.remove("invalido");
+    novoValor = normalizado;
+    el.value = novoValor;
+    if(novoValor === anterior) return;
+  }
+
+  el.disabled = true;
+  setStatus("salvando…");
+  p[campo] = novoValor;
+  if(campo === "vencimento")     el.className = "cell-status " + statusClass(novoValor);
+  if(campo === "nivelAtual" || campo === "proximoNivel")
+    el.className = "cell-status " + nivelClass(novoValor);
+
+  renderSubbar(); renderHero(); renderStats(); renderRanking();
+  renderStatusChart(); renderCategorias(); renderNivelChart();
+
+  try{
+    await call("salvarCampo", nome, campo, novoValor);
+    setStatus("salvo · " + agora());
+  }catch(err){
+    p[campo] = anterior;
+    el.value = anterior;
+    if(campo === "vencimento")     el.className = "cell-status " + statusClass(anterior);
+    if(campo === "nivelAtual" || campo === "proximoNivel")
+      el.className = "cell-status " + nivelClass(anterior);
+    setStatus("erro ao salvar", "err");
+    toast("Não foi possível salvar: " + err.message, "err");
+    renderSubbar(); renderHero(); renderStats(); renderRanking();
+    renderStatusChart(); renderCategorias(); renderNivelChart();
+  }
+  el.disabled = false;
+}
+
+/* ---------- Busca e filtro de status ---------- */
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchTerm = e.target.value; renderTable();
+});
+document.getElementById("filtroVencimento").addEventListener("change", e => {
+  filtroStatus = e.target.value; renderTable();
+});
+
+/* ---------- Modais ---------- */
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll("[data-close-modal]").forEach(b =>
+  b.addEventListener("click", () => closeModal(b.getAttribute("data-close-modal"))));
+document.querySelectorAll(".modal-backdrop").forEach(bd =>
+  bd.addEventListener("click", e => { if(e.target === bd) bd.classList.remove("open"); }));
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(bd => bd.classList.remove("open"));
+});
+
+/* ---------- Adicionar docente ---------- */
+document.getElementById("btnAddPerson").addEventListener("click", () => {
+  document.getElementById("pName").value = "";
+  openModal("modalPerson");
+  setTimeout(() => document.getElementById("pName").focus(), 50);
+});
+document.getElementById("btnSavePerson").addEventListener("click", async () => {
+  const nome = document.getElementById("pName").value.trim();
+  if(!nome){ toast("Informe o nome.", "warn"); return; }
+  closeModal("modalPerson");
+  setStatus("adicionando docente…");
+  try{
+    await call("adicionarDocente", nome);
+    dados = await call("getDados");
+    renderFiltros();
+    renderAll();
+    toast(`“${nomeVisivel(nome)}” adicionado(a).`);
+    setStatus("sincronizado · " + agora());
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+/* ---------- Remover docente ---------- */
+let removeTarget = null;
+function askRemovePerson(nome){
+  removeTarget = nome; // mantém o nome completo (com SIAPE) para enviar ao backend
+  document.getElementById("removeName").textContent = nomeVisivel(nome);
+  openModal("modalRemove");
+}
+document.getElementById("btnConfirmRemove").addEventListener("click", async () => {
+  if(!removeTarget) return;
+  const nome = removeTarget;
+  removeTarget = null;
+  closeModal("modalRemove");
+  setStatus("removendo…");
+  try{
+    await call("removerDocente", nome);
+    dados = await call("getDados");
+    renderFiltros();
+    renderAll();
+    toast("Docente removido(a).");
+    setStatus("sincronizado · " + agora());
+  }catch(err){
+    setStatus("erro", "err");
+    toast("Erro: " + err.message, "err");
+  }
+});
+
+/* ---------- Exportar Excel ---------- */
+document.getElementById("btnExport").addEventListener("click", () => {
+  if(typeof XLSX === "undefined"){
+    toast("Não foi possível carregar o módulo de exportação.", "err");
+    return;
+  }
+  const header = ["DOCENTE","NÍVEL ATUAL","PRÓXIMO NÍVEL","ÚLTIMA PROGR.","PRÓXIMA PROGR.","VENCIMENTO"];
+  const rows = [header];
+  dados.docentes.slice().sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR")).forEach(p => {
+    // No Excel exportado também exibimos apenas o nome visível (sem SIAPE).
+    rows.push([nomeVisivel(p.nome), p.nivelAtual, p.proximoNivel, p.ultimaProgr, p.proximaProgr, p.vencimento]);
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"] = [{wch:40},{wch:20},{wch:20},{wch:14},{wch:14},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, ws, "Acompanhamento");
+  XLSX.writeFile(wb, "Acompanhamento_Funcional_Docente.xlsx");
+  toast("Planilha exportada.");
+});
+
+/* ---------- Start ---------- */
+iniciar();
+
+})();
+</script>
+</body>
+</html>

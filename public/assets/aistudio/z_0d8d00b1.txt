@@ -1,0 +1,153 @@
+/**
+ * DASHBOARD DE ACOMPANHAMENTO FUNCIONAL DOCENTE — Backend (Apps Script)
+ * ----------------------------------------------------------------------
+ * Vincule este projeto à planilha "Acompanhamento Funcional Docente".
+ * A planilha é a única fonte de dados (mesmo princípio da dashboard de presenças).
+ *
+ * Estrutura esperada (cabeçalho na linha 1):
+ * DOCENTE | NÍVEL ATUAL | PRÓXIMO NÍVEL | ÚLTIMA PROGR. | PRÓXIMA PROGR. | VENCIMENTO
+ *
+ * Observação: a coluna DOCENTE armazena o nome completo, que PODE incluir
+ * o SIAPE entre parênteses (ex.: "MARIA DA SILVA (SIAPE 1234567)"). Esse
+ * valor é o identificador único usado nas operações de leitura/gravação.
+ * O mascaramento do SIAPE é feito apenas na camada de exibição (frontend).
+ */
+
+const CAMPOS = ['nivelAtual', 'proximoNivel', 'ultimaProgr', 'proximaProgr', 'vencimento'];
+const COLUNA_POR_CAMPO = { nivelAtual: 2, proximoNivel: 3, ultimaProgr: 4, proximaProgr: 5, vencimento: 6 };
+const CAMPOS_DATA = ['ultimaProgr', 'proximaProgr']; // campos tratados no formato MM/aaaa
+
+const VENCIMENTO_OPTIONS = ['VENCIDA', 'EM ANDAMENTO', 'TETO', 'SEM INFORMAÇÕES'];
+
+// Carreira docente (Magistério Superior) — usado nos seletores de Nível atual / Próximo nível
+const NIVEL_OPTIONS = [
+  'ASSISTENTE I - A1',
+  'ADJUNTO I - B1', 'ADJUNTO II - B2', 'ADJUNTO III - B3', 'ADJUNTO IV - B4',
+  'ASSOCIADO I - C1', 'ASSOCIADO II - C2', 'ASSOCIADO III - C3', 'ASSOCIADO IV - C4',
+  'TITULAR - D1'
+];
+
+/**
+ * Formata uma célula de data para o padrão MM/aaaa usado no dashboard.
+ * Se a célula já for texto (ex.: "03/2027" ou "Sem informações"), devolve como está.
+ * Se for uma data de verdade (o que causava o bug "Mon Mar 01 2027..."), formata corretamente.
+ */
+function _formatarMesAno(valor) {
+  if (Object.prototype.toString.call(valor) === '[object Date]') {
+    return Utilities.formatDate(valor, Session.getScriptTimeZone(), 'MM/yyyy');
+  }
+  return String(valor || '').trim();
+}
+
+function doGet(e) {
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('Acompanhamento Funcional Docente')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+function _planilha() {
+  // Assume a primeira aba da planilha. Ajuste getSheets()[0] se os dados
+  // estiverem em outra aba específica.
+  return SpreadsheetApp.getActive().getSheets()[0];
+}
+
+/**
+ * Lê todos os docentes e seus campos de acompanhamento.
+ */
+function getDados() {
+  const sheet = _planilha();
+  const values = sheet.getDataRange().getValues();
+
+  const headerRowIndex = values.findIndex(r => String(r[0]).trim().toUpperCase() === 'DOCENTE');
+  if (headerRowIndex === -1) throw new Error('Cabeçalho "DOCENTE" não encontrado.');
+
+  const docentes = [];
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    const nome = String(values[r][0]).trim();
+    if (!nome) continue;
+    docentes.push({
+      nome,
+      nivelAtual: String(values[r][1] || '').trim(),
+      proximoNivel: String(values[r][2] || '').trim(),
+      ultimaProgr: _formatarMesAno(values[r][3]),
+      proximaProgr: _formatarMesAno(values[r][4]),
+      vencimento: String(values[r][5] || '').trim()
+    });
+  }
+
+  return { docentes, vencimentoOptions: VENCIMENTO_OPTIONS, nivelOptions: NIVEL_OPTIONS };
+}
+
+/**
+ * Atualiza um único campo de um docente.
+ * campo: 'nivelAtual' | 'proximoNivel' | 'ultimaProgr' | 'proximaProgr' | 'vencimento'
+ */
+function salvarCampo(nomeDocente, campo, valor) {
+  if (CAMPOS.indexOf(campo) === -1) throw new Error('Campo inválido: ' + campo);
+  const sheet = _planilha();
+  const values = sheet.getDataRange().getValues();
+  const headerRowIndex = values.findIndex(r => String(r[0]).trim().toUpperCase() === 'DOCENTE');
+
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === nomeDocente.trim()) {
+      const range = sheet.getRange(r + 1, COLUNA_POR_CAMPO[campo]);
+      // Para os campos de mês/ano, força a célula a ficar como TEXTO puro
+      // (formato "@"), para o Google Sheets nunca mais reconverter "03/2027"
+      // de volta em uma data de verdade.
+      if (CAMPOS_DATA.indexOf(campo) !== -1) range.setNumberFormat('@');
+      range.setValue(valor);
+      return { ok: true };
+    }
+  }
+  throw new Error('Docente não encontrado: ' + nomeDocente);
+}
+
+/**
+ * Atualiza vários campos do mesmo docente de uma vez (usado pelo modal de edição completa).
+ * dados: { nivelAtual, proximoNivel, ultimaProgr, proximaProgr, vencimento }
+ */
+function salvarDocenteCompleto(nomeDocente, dados) {
+  const sheet = _planilha();
+  const values = sheet.getDataRange().getValues();
+  const headerRowIndex = values.findIndex(r => String(r[0]).trim().toUpperCase() === 'DOCENTE');
+
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === nomeDocente.trim()) {
+      const linha = r + 1;
+      CAMPOS.forEach(campo => {
+        if (dados[campo] !== undefined) {
+          const range = sheet.getRange(linha, COLUNA_POR_CAMPO[campo]);
+          if (CAMPOS_DATA.indexOf(campo) !== -1) range.setNumberFormat('@');
+          range.setValue(dados[campo]);
+        }
+      });
+      return { ok: true };
+    }
+  }
+  throw new Error('Docente não encontrado: ' + nomeDocente);
+}
+
+function adicionarDocente(nomeCompleto) {
+  const sheet = _planilha();
+  sheet.appendRow([nomeCompleto]);
+  return { ok: true };
+}
+
+function removerDocente(nomeCompleto) {
+  const sheet = _planilha();
+  const values = sheet.getDataRange().getValues();
+  const headerRowIndex = values.findIndex(r => String(r[0]).trim().toUpperCase() === 'DOCENTE');
+  for (let r = headerRowIndex + 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === nomeCompleto.trim()) {
+      sheet.deleteRow(r + 1);
+      return { ok: true };
+    }
+  }
+  throw new Error('Docente não encontrado: ' + nomeCompleto);
+}
